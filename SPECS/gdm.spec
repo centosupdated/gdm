@@ -12,7 +12,7 @@
 Summary: The GNOME Display Manager
 Name: gdm
 Version: 3.8.4
-Release: 7%{?dist}
+Release: 25%{?dist}
 Epoch: 1
 License: GPLv2+
 Group: User Interface/X
@@ -22,6 +22,16 @@ Source: http://download.gnome.org/sources/gdm/3.8/gdm-%{version}.tar.xz
 Source1: org.gnome.login-screen.gschema.override
 Patch0: fix-crasher.patch
 Patch1: fix-xdmcp.patch
+Patch2: set-reauth-mode-when-reauthenticating.patch
+Patch3: translations.patch
+Patch4: fix-memory-leak.patch
+Patch5: fix-infinite-recursion.patch
+Patch6: fix-empty-username-crash.patch
+Patch7: fail-gracefully.patch
+Patch8: just-in-time-reauthentication.patch
+Patch9: pam-gnome-keyring.patch
+Patch10: clear-screen.patch
+Patch11: set-proper-path.patch
 Patch98: system-dconf.patch
 Patch99: classic-session.patch
 
@@ -95,6 +105,10 @@ Provides: gdm-plugin-smartcard = %{epoch}:%{version}-%{release}
 Obsoletes: gdm-plugin-fingerprint < 1:3.2.1
 Provides: gdm-plugin-fingerprint = %{epoch}:%{version}-%{release}
 
+# and user switch applet
+Obsoletes: gdm-user-switch-applet < 1:3.2.1
+Provides: gdm-user-switch-applet = %{epoch}:%{version}-%{release}
+
 %package libs
 Summary: Client-side library to talk to gdm
 Group: Development/Libraries
@@ -124,6 +138,16 @@ Development files and headers for writing GDM greeters.
 %setup -q
 %patch0 -p1 -b .fix-crasher
 %patch1 -p1 -b .fix-xdmcp
+%patch2 -p1 -b .set-reauth-mode-when-reauthenticating
+%patch3 -p2 -b .translations
+%patch4 -p1 -b .fix-memory-leak
+%patch5 -p1 -b .fix-infinite-recursion
+%patch6 -p1 -b .fix-empty-username-crash
+%patch7 -p1 -b .fail-gracefully
+%patch8 -p1 -b .just-in-time-reauthetication
+%patch9 -p1 -b .pam-gnome-kerying
+%patch10 -p1 -b .clear-screen
+%patch11 -p1 -b .set-proper-path
 
 %patch98 -p1 -b .system-dconf
 %patch99 -p1 -b .classic-session
@@ -341,6 +365,73 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor >&/dev/null || :
 %{_libdir}/girepository-1.0/Gdm-1.0.typelib
 
 %changelog
+* Tue Apr 01 2014 Ray Strode <rstrode@redhat.com> 3.8.4-25
+- Set proper path for worker session
+  Resolves: #1080153
+
+* Thu Mar 27 2014 Ray Strode <rstrode@redhat.com> 3.8.4-24
+- Obsolete user-switch applet
+  Related: #1072801
+
+* Thu Mar 27 2014 Ray Strode <rstrode@redhat.com> 3.8.4-23
+- Make sure sessions running without seats can authenticate
+  Resolves: #1057179
+
+* Thu Mar 27 2014 Ray Strode <rstrode@redhat.com> 3.8.4-22
+- More pam-gnome-keyring fixes
+  Resolves: #1057179
+
+* Wed Mar 26 2014 Ray Strode <rstrode@redhat.com> 3.8.4-21
+- Fix problem introduced in clear-screen patch
+  Resolves: #1076222
+
+* Wed Mar 19 2014 Ray Strode <rstrode@redhat.com> 3.8.4-20
+- Make sure root user can reauthenticate as well
+  Resolves: #1057179
+
+* Wed Mar 12 2014 Ray Strode <rstrode@redhat.com> 3.8.4-18
+- Make sure pam_gnome_keyring gets notified when the password is changed
+  in the middle of first login.
+  Resolves: #1075714
+
+* Wed Mar 12 2014 Ray Strode <rstrode@redhat.com> 3.8.4-17
+- Fix uninitialized variable warnings noticed defect scan
+  Resolves: #1057179
+
+* Wed Mar 12 2014 Ray Strode <rstrode@redhat.com> 3.8.4-16
+- Allow reauthentication for non GDM sessions
+  Resolves: #1057179
+
+* Mon Feb 03 2014 Ray Strode <rstrode@redhat.com> 3.8.4-15
+- Fail simple-slave gracefully when run manually with invalid data
+  Resolves: #1032179
+
+* Fri Jan 31 2014 Ray Strode <rstrode@redhat.com> - 1:3.8.4-14
+- Fix empty username crash
+  Resolves: #1049965
+
+* Wed Jan 29 2014 Ray Strode <rstrode@redhat.com> - 1:3.8.4-13
+- Fix infinite recursion -> crash
+  Resolves: #1032509
+
+* Wed Jan 29 2014 Ray Strode <rstrode@redhat.com> - 1:3.8.4-12
+- Fix memory leak
+  Resolves: #1020885
+
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 1:3.8.4-11
+- Mass rebuild 2014-01-24
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 1:3.8.4-10
+- Mass rebuild 2013-12-27
+
+* Wed Dec 11 2013 Matthias Clasen <mclasen@redhat.com> 3.8.4-9
+- Update translations
+- Resolves: #1030333
+
+* Wed Nov 20 2013 Ray Strode <rstrode@redhat.com> 3.8.4-8
+- Set reauth mode when reauthenticating
+  Resolves: #1032154
+
 * Fri Nov 01 2013 Ray Strode <rstrode@redhat.com> 3.8.4-7
 - Fix XDMCP
   Related: #906397
