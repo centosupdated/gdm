@@ -12,7 +12,7 @@
 Summary: The GNOME Display Manager
 Name: gdm
 Version: 3.8.4
-Release: 25%{?dist}
+Release: 27%{?dist}
 Epoch: 1
 License: GPLv2+
 Group: User Interface/X
@@ -31,7 +31,6 @@ Patch7: fail-gracefully.patch
 Patch8: just-in-time-reauthentication.patch
 Patch9: pam-gnome-keyring.patch
 Patch10: clear-screen.patch
-Patch11: set-proper-path.patch
 Patch98: system-dconf.patch
 Patch99: classic-session.patch
 
@@ -147,7 +146,6 @@ Development files and headers for writing GDM greeters.
 %patch8 -p1 -b .just-in-time-reauthetication
 %patch9 -p1 -b .pam-gnome-kerying
 %patch10 -p1 -b .clear-screen
-%patch11 -p1 -b .set-proper-path
 
 %patch98 -p1 -b .system-dconf
 %patch99 -p1 -b .classic-session
@@ -159,6 +157,7 @@ intltoolize -f
 
 %configure --with-pam-prefix=%{_sysconfdir} \
            --with-run-dir=/run/gdm \
+           --with-default-path="/usr/local/bin:/usr/local/sbin:/usr/bin:/usr/sbin:/bin:/sbin" \
            --enable-split-authentication \
            --enable-profiling      \
            --enable-console-helper \
@@ -365,6 +364,17 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor >&/dev/null || :
 %{_libdir}/girepository-1.0/Gdm-1.0.typelib
 
 %changelog
+* Wed Apr 23 2014 Ray Strode <rstrode@redhat.com> 3.8.4-27
+- One more PATH logic update
+  Related: #1080153
+  Resolves: 1091053
+
+* Tue Apr 22 2014 Ray Strode <rstrode@redhat.com> 3.8.4-26
+- Adjust path setting logic one more time to preserve
+  /sbin and /bin ordering
+  Related: #1080153
+  Resolves: 1091053
+
 * Tue Apr 01 2014 Ray Strode <rstrode@redhat.com> 3.8.4-25
 - Set proper path for worker session
   Resolves: #1080153
