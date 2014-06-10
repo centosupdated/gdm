@@ -12,7 +12,7 @@
 Summary: The GNOME Display Manager
 Name: gdm
 Version: 3.8.4
-Release: 27%{?dist}
+Release: 28%{?dist}.1
 Epoch: 1
 License: GPLv2+
 Group: User Interface/X
@@ -364,6 +364,18 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor >&/dev/null || :
 %{_libdir}/girepository-1.0/Gdm-1.0.typelib
 
 %changelog
+* Fri May 23 2014 Ray Strode <rstrode@redhat.com> 3.8.4-28.1
+- rebuild because of dist confusion
+  Related: #1086189
+
+* Tue May 06 2014 Ray Strode <rstrode@redhat.com> 3.8.4-27.1
+- Fix resource leak when reauthentication client is rejected
+  Resolves: #1086189
+
+- Don't reject reauthentication clients with uids that don't
+  match the uid of those clients' logind sessions.
+  Related: #1086189 1057179
+
 * Wed Apr 23 2014 Ray Strode <rstrode@redhat.com> 3.8.4-27
 - One more PATH logic update
   Related: #1080153
