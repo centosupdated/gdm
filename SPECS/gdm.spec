@@ -12,7 +12,7 @@
 Summary: The GNOME Display Manager
 Name: gdm
 Version: 3.8.4
-Release: 28%{?dist}.1
+Release: 32%{?dist}
 Epoch: 1
 License: GPLv2+
 Group: User Interface/X
@@ -31,6 +31,9 @@ Patch7: fail-gracefully.patch
 Patch8: just-in-time-reauthentication.patch
 Patch9: pam-gnome-keyring.patch
 Patch10: clear-screen.patch
+Patch11: fix-timed-login.patch
+Patch12: fix-shutdown.patch
+Patch13: fix-session-chooser-for-smartcards.patch
 Patch98: system-dconf.patch
 Patch99: classic-session.patch
 
@@ -146,6 +149,9 @@ Development files and headers for writing GDM greeters.
 %patch8 -p1 -b .just-in-time-reauthetication
 %patch9 -p1 -b .pam-gnome-kerying
 %patch10 -p1 -b .clear-screen
+%patch11 -p1 -b .fix-timed-login
+%patch12 -p1 -b .fix-shutdown
+%patch13 -p1 -b .fix-session-chooser-for-smartcards
 
 %patch98 -p1 -b .system-dconf
 %patch99 -p1 -b .classic-session
@@ -364,11 +370,23 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor >&/dev/null || :
 %{_libdir}/girepository-1.0/Gdm-1.0.typelib
 
 %changelog
-* Fri May 23 2014 Ray Strode <rstrode@redhat.com> 3.8.4-28.1
-- rebuild because of dist confusion
+* Thu Nov 13 2014 Ray Strode <rstrode@redhat.com> 3.8.4-32
+- Fix session chooser for smartcard login
+  Resolves: #1159056
+
+* Mon Oct 06 2014 Ray Strode <rstrode@redhat.com> 3.8.4-31
+- Fix race that sometimes leads to 90 second stall at shutdown
+  Resolves: #1107811
+
+* Fri Oct 03 2014 Ray Strode <rstrode@redhat.com> 3.8.4-30
+- Fix race in timed login
+  Resolves: #1043571
+
+* Fri May 23 2014 Ray Strode <rstrode@redhat.com> 3.8.4-29
+- rebuild for dist confusion
   Related: #1086189
 
-* Tue May 06 2014 Ray Strode <rstrode@redhat.com> 3.8.4-27.1
+* Mon Apr 28 2014 Ray Strode <rstrode@redhat.com> 3.8.4-28
 - Fix resource leak when reauthentication client is rejected
   Resolves: #1086189
 
