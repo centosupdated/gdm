@@ -11,52 +11,24 @@
 
 Summary: The GNOME Display Manager
 Name: gdm
-Version: 3.8.4
-Release: 32%{?dist}
+Version: 3.14.2
+Release: 12%{?dist}
 Epoch: 1
 License: GPLv2+
 Group: User Interface/X
 URL: http://download.gnome.org/sources/gdm
 #VCS: git:git://git.gnome.org/gdm
-Source: http://download.gnome.org/sources/gdm/3.8/gdm-%{version}.tar.xz
+Source: http://download.gnome.org/sources/gdm/3.14/gdm-%{version}.tar.xz
 Source1: org.gnome.login-screen.gschema.override
-Patch0: fix-crasher.patch
-Patch1: fix-xdmcp.patch
-Patch2: set-reauth-mode-when-reauthenticating.patch
-Patch3: translations.patch
-Patch4: fix-memory-leak.patch
-Patch5: fix-infinite-recursion.patch
-Patch6: fix-empty-username-crash.patch
-Patch7: fail-gracefully.patch
-Patch8: just-in-time-reauthentication.patch
-Patch9: pam-gnome-keyring.patch
+Patch0:  add-postlogin.patch
+Patch1:  fix-headless.patch
+Patch2:  fix-lang-changes.patch
+Patch3:  audit-4.patch
+Patch4:  fix-restarts.patch
 Patch10: clear-screen.patch
-Patch11: fix-timed-login.patch
-Patch12: fix-shutdown.patch
-Patch13: fix-session-chooser-for-smartcards.patch
 Patch98: system-dconf.patch
 Patch99: classic-session.patch
 
-Requires(pre): /usr/sbin/useradd
-
-Requires: pam >= 0:%{pam_version}
-Requires: /sbin/nologin
-Requires: system-logos
-Requires: xorg-x11-server-utils
-Requires: setxkbmap
-Requires: xorg-x11-xinit
-Requires: systemd >= 186
-Requires: accountsservice
-Requires: gnome-settings-daemon >= 2.21.92
-Requires: gnome-icon-theme-symbolic
-Requires: iso-codes
-Requires: gnome-session
-Requires: gnome-shell
-# since we use it, and pam spams the log if the module is missing
-Requires: gnome-keyring-pam
-Requires: pulseaudio-gdm-hooks
-# We need 1.0.4-5 since it lets us use "localhost" in auth cookies
-Requires: libXau >= 1.0.4-4
 BuildRequires: pkgconfig(libcanberra-gtk)
 BuildRequires: pango-devel >= 0:%{pango_version}
 BuildRequires: gtk3-devel >= 0:%{gtk3_version}
@@ -88,17 +60,37 @@ BuildRequires: pkgconfig(libsystemd-login)
 BuildRequires: pkgconfig(libsystemd-daemon)
 BuildRequires: pkgconfig(ply-boot-client)
 BuildRequires: systemd
+BuildRequires: dconf
 
+Requires(pre):    /usr/sbin/useradd
 Requires(post):   systemd
 Requires(preun):  systemd
 Requires(postun): systemd
 
-# these are all just for rewriting gdm.d/00-upstream-settings
-Requires(posttrans): dconf
-
 Provides: service(graphical-login) = %{name}
 
+Requires: accountsservice
 Requires: audit-libs >= %{libauditver}
+Requires: dconf
+# since we use it, and pam spams the log if the module is missing
+Requires: gnome-keyring-pam
+Requires: gnome-session
+Requires: gnome-settings-daemon >= 2.21.92
+Requires: gnome-shell
+Requires: iso-codes
+# We need 1.0.4-5 since it lets us use "localhost" in auth cookies
+Requires: libXau >= 1.0.4-4
+Requires: pam >= 0:%{pam_version}
+Requires: pulseaudio-gdm-hooks
+Requires: /sbin/nologin
+Requires: setxkbmap
+Requires: systemd >= 186
+Requires: system-logos
+Requires: xorg-x11-server-utils
+Requires: xorg-x11-xinit
+
+Obsoletes: gdm-libs < 1:3.12.0-3
+Provides: gdm-libs%{?_isa} = %{epoch}:%{version}-%{release}
 
 # Swallow up old fingerprint/smartcard plugins
 Obsoletes: gdm-plugin-smartcard < 1:3.2.1
@@ -107,52 +99,27 @@ Provides: gdm-plugin-smartcard = %{epoch}:%{version}-%{release}
 Obsoletes: gdm-plugin-fingerprint < 1:3.2.1
 Provides: gdm-plugin-fingerprint = %{epoch}:%{version}-%{release}
 
-# and user switch applet
-Obsoletes: gdm-user-switch-applet < 1:3.2.1
-Provides: gdm-user-switch-applet = %{epoch}:%{version}-%{release}
-
-%package libs
-Summary: Client-side library to talk to gdm
-Group: Development/Libraries
-Requires: %{name} = %{epoch}:%{version}-%{release}
-
-%description libs
-The gdm-libs package contains libraries that can
-be used for writing custom greeters.
+%description
+GDM provides the graphical login screen, shown shortly after boot up,
+log out, and when user-switching.
 
 %package devel
-Summary: Development files for gdm-libs
+Summary: Development files for gdm
 Group: Development/Libraries
-Requires: %{name}-libs = %{epoch}:%{version}-%{release}
+Requires: %{name}%{?_isa} = %{epoch}:%{version}-%{release}
 
 %description devel
 The gdm-devel package contains headers and other
 files needed to build custom greeters.
 
-%description
-GDM provides the graphical login screen, shown shortly after boot up,
-log out, and when user-switching.
-
-%description devel
-Development files and headers for writing GDM greeters.
-
 %prep
 %setup -q
-%patch0 -p1 -b .fix-crasher
-%patch1 -p1 -b .fix-xdmcp
-%patch2 -p1 -b .set-reauth-mode-when-reauthenticating
-%patch3 -p2 -b .translations
-%patch4 -p1 -b .fix-memory-leak
-%patch5 -p1 -b .fix-infinite-recursion
-%patch6 -p1 -b .fix-empty-username-crash
-%patch7 -p1 -b .fail-gracefully
-%patch8 -p1 -b .just-in-time-reauthetication
-%patch9 -p1 -b .pam-gnome-kerying
+%patch0 -p1 -b .add-postlogin
+%patch1 -p1 -b .fix-headless
+%patch2 -p1 -b .fix-lang-changes
+%patch3 -p1 -b .audit-4
+%patch4 -p1 -b .fix-restarts
 %patch10 -p1 -b .clear-screen
-%patch11 -p1 -b .fix-timed-login
-%patch12 -p1 -b .fix-shutdown
-%patch13 -p1 -b .fix-session-chooser-for-smartcards
-
 %patch98 -p1 -b .system-dconf
 %patch99 -p1 -b .classic-session
 
@@ -168,6 +135,7 @@ intltoolize -f
            --enable-profiling      \
            --enable-console-helper \
            --with-plymouth \
+           --disable-systemd-journal \
            --with-selinux
 
 # drop unneeded direct library deps with --as-needed
@@ -189,8 +157,7 @@ rm -f $RPM_BUILD_ROOT%{_sysconfdir}/pam.d/gdm
 # add logo to shell greeter
 cp $RPM_SOURCE_DIR/org.gnome.login-screen.gschema.override $RPM_BUILD_ROOT%{_datadir}/glib-2.0/schemas
 
-# gets rebuilt in posttrans
-rm -f $RPM_BUILD_ROOT%{_sysconfdir}/dconf/db/gdm
+mkdir -p $RPM_BUILD_ROOT%{_sysconfdir}/dconf/db/gdm.d/locks
 
 # docs go elsewhere
 rm -rf $RPM_BUILD_ROOT/%{_prefix}/doc
@@ -211,19 +178,6 @@ mkdir -p $RPM_BUILD_ROOT/run/gdm
 
 find $RPM_BUILD_ROOT -name '*.a' -delete
 find $RPM_BUILD_ROOT -name '*.la' -delete
-
-# don't install fallback greeter
-rm -rf $RPM_BUILD_ROOT%{_datadir}/gdm/simple-greeter
-rm -rf $RPM_BUILD_ROOT%{_libdir}/gdm/simple-greeter
-rm $RPM_BUILD_ROOT%{_libdir}/libgdmsimplegreeter.so*
-rm $RPM_BUILD_ROOT%{_libexecdir}/gdm-simple-greeter
-rm $RPM_BUILD_ROOT%{_datadir}/gnome-session/sessions/gdm-fallback.session
-rm $RPM_BUILD_ROOT%{_datadir}/gdm/greeter/applications/gdm-simple-greeter.desktop
-rm $RPM_BUILD_ROOT%{_datadir}/gdm/greeter/applications/polkit-gnome-authentication-agent-1.desktop
-rm $RPM_BUILD_ROOT%{_libdir}/pkgconfig/gdmsimplegreeter.pc
-rm -rf $RPM_BUILD_ROOT%{_includedir}/gdm/simple-greeter
-rm -f $RPM_BUILD_ROOT%{_libexecdir}/gdm-smartcard-worker
-rm -f $RPM_BUILD_ROOT%{_datadir}/gdm/gdm-greeter-login-window.ui
 
 %find_lang gdm --with-gnome
 
@@ -303,13 +257,16 @@ if [ $1 -eq 0 ] ; then
 fi
 %systemd_postun
 
+%triggerun -- gdm < 1:3.14.2-1
+test -e %{_sysconfdir}/sysconfig/desktop && mv -f %{_sysconfdir}/sysconfig/desktop %{_sysconfdir}/sysconfig/desktop.rpmsave || :
+
 %posttrans
 dconf update
 gtk-update-icon-cache %{_datadir}/icons/hicolor >&/dev/null || :
 /usr/bin/glib-compile-schemas %{_datadir}/glib-2.0/schemas &> /dev/null || :
 
 %files -f gdm.lang
-%doc AUTHORS COPYING NEWS README TODO
+%doc AUTHORS COPYING NEWS README
 
 %dir %{_sysconfdir}/gdm
 %config(noreplace) %{_sysconfdir}/gdm/custom.conf
@@ -334,15 +291,16 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor >&/dev/null || :
 %{_libexecdir}/gdm-host-chooser
 %{_libexecdir}/gdm-session-worker
 %{_libexecdir}/gdm-simple-chooser
-%{_libexecdir}/gdm-simple-slave
-%{_libexecdir}/gdm-xdmcp-chooser-slave
 %{_sbindir}/gdm
 %{_bindir}/gdmflexiserver
 %{_bindir}/gdm-screenshot
+%{_datadir}/dconf/profile/gdm
 %{_datadir}/gdm/greeter/applications/*
 %{_datadir}/gdm/greeter/autostart/*
+%{_datadir}/gdm/greeter-dconf-defaults
 %{_datadir}/gdm/locale.alias
 %{_datadir}/gdm/gdb-cmd
+%{_libdir}/girepository-1.0/Gdm-1.0.typelib
 %{_libdir}/libgdm*.so*
 %dir %{_localstatedir}/log/gdm
 %attr(1770, gdm, gdm) %dir %{_localstatedir}/lib/gdm
@@ -350,9 +308,6 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor >&/dev/null || :
 %attr(1755, root, gdm) %dir %{_localstatedir}/cache/gdm
 %dir %{_sysconfdir}/dconf/db/gdm.d/locks
 %dir %{_sysconfdir}/dconf/db/gdm.d
-%{_sysconfdir}/dconf/db/gdm.d/00-upstream-settings
-%{_sysconfdir}/dconf/db/gdm.d/locks/00-upstream-settings-locks
-%{_sysconfdir}/dconf/profile/gdm
 %{_datadir}/icons/hicolor/*/*/*.png
 %config %{_sysconfdir}/pam.d/gdm-pin
 %config %{_sysconfdir}/pam.d/gdm-smartcard
@@ -366,10 +321,61 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor >&/dev/null || :
 %{_datadir}/gir-1.0/Gdm-1.0.gir
 %{_libdir}/pkgconfig/gdm.pc
 
-%files libs
-%{_libdir}/girepository-1.0/Gdm-1.0.typelib
-
 %changelog
+* Tue Aug 18 2015 Ray Strode <rstrode@redhat.com> 3.14.2-12
+- don't log to systemd journal so logs end up in the same
+  place they did in 7.1
+  Resolves: #1253055
+
+* Wed Aug 05 2015 Ray Strode <rstrode@redhat.com> 3.14.2-11
+- Fix console spew on gdm downgrade
+  Resolves: #1247969
+
+* Mon Jul 27 2015 Ray Strode <rstrode@redhat.com> 3.14.2-10
+- Fix console spew introduced in language change feature
+  Related: #1056181
+
+* Fri Jul 17 2015 Ray Strode <rstrode@redhat.com> 3.14.2-9
+- Fix crasher in previous fix if /etc/sysconfig/desktop is not around
+  Related: #1141676
+
+* Thu Jul 16 2015 Ray Strode <rstrode@redhat.com> 3.14.2-8
+- Honor /etc/sysconfig/desktop:DESKTOP=KDE to default to kde
+  Resolves: #1141676
+
+* Wed Jul 15 2015 Ray Strode <rstrode@redhat.com> 3.14.2-7
+- Make sure GDM is shutdown orderly so it can be restarted okay
+  Related: #1174564
+  Resolves: 1241227
+
+* Fri Jul 03 2015 Ray Strode <rstrode@redhat.com> 3.14.2-6
+- Add -audit 4 to default server flags
+  Resolves: #1188665
+
+* Thu Jul 02 2015 Ray Strode <rstrode@redhat.com> 3.14.2-5
+- Make sure lang changes are picked up on logout
+  Resolves: #1056181
+
+* Thu Jun 25 2015 Ray Strode <rstrode@redhat.com> 3.14.2-4
+- Make sure user customizations to gdm via /etc/dconf/db/gdm.d
+  continue to work following rebase.
+  Related: #1174564
+
+* Tue Jun 23 2015 Ray Strode <rstrode@redhat.com> 3.14.2-3
+- Add hack to make gdm work on machines that don't have video cards
+  Resolves: #1168502
+  Related: 1230255
+
+* Thu May 21 2015 Ray Strode <rstrode@redhat.com> 3.14.2-2
+- Add postlogin back to pam config
+  (spotted by rpmdiff)
+  Related: #1174564
+
+* Mon Mar 30 2015 Ray Strode <rstrode@redhat.com> - 1:3.14.2-1
+- Update to 3.14.2 (based on work from Richard and Kalev)
+- Drop upstreamed patches
+  Related: #1174564
+
 * Thu Nov 13 2014 Ray Strode <rstrode@redhat.com> 3.8.4-32
 - Fix session chooser for smartcard login
   Resolves: #1159056
