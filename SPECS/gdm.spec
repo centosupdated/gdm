@@ -12,7 +12,7 @@
 Summary: The GNOME Display Manager
 Name: gdm
 Version: 3.14.2
-Release: 12%{?dist}
+Release: 19%{?dist}
 Epoch: 1
 License: GPLv2+
 Group: User Interface/X
@@ -26,6 +26,11 @@ Patch2:  fix-lang-changes.patch
 Patch3:  audit-4.patch
 Patch4:  fix-restarts.patch
 Patch10: clear-screen.patch
+Patch11: fix-post-login.patch
+Patch12: fix-language-chooser.patch
+Patch13: dont-require-working-rdns.patch
+Patch14: notify-xdmcp-about-session-end.patch
+Patch15: fix-xdmcp-unlock.patch
 Patch98: system-dconf.patch
 Patch99: classic-session.patch
 
@@ -76,7 +81,7 @@ Requires: dconf
 Requires: gnome-keyring-pam
 Requires: gnome-session
 Requires: gnome-settings-daemon >= 2.21.92
-Requires: gnome-shell
+Requires: gnome-shell >= 3.14.2
 Requires: iso-codes
 # We need 1.0.4-5 since it lets us use "localhost" in auth cookies
 Requires: libXau >= 1.0.4-4
@@ -120,6 +125,11 @@ files needed to build custom greeters.
 %patch3 -p1 -b .audit-4
 %patch4 -p1 -b .fix-restarts
 %patch10 -p1 -b .clear-screen
+%patch11 -p1 -b .fix-post-login
+%patch12 -p1 -b .fix-language-chooser
+%patch13 -p1 -b .dont-require-working-rdns
+%patch14 -p1 -b .notify-xdmcp-about-session-end
+%patch15 -p1 -b .fix-xdmcp-unlock
 %patch98 -p1 -b .system-dconf
 %patch99 -p1 -b .classic-session
 
@@ -322,6 +332,38 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor >&/dev/null || :
 %{_libdir}/pkgconfig/gdm.pc
 
 %changelog
+* Wed Sep 21 2016 Ray Strode <rstrode@redhat.com> - 3.14.2-19
+- Add error traps around XKillClient calls, fixes regression
+  on logout
+  Resolves: #1377987
+
+* Tue Jul 19 2016 Ray Strode <rstrode@redhat.com> - 3.14.2-18
+- Fix unlock with XDMCP
+  Resolves: #1315342
+- Inform remote display about session exiting when using
+  XDMCP
+  Resolves: #1313059
+
+* Tue Jul 12 2016 Ray Strode <rstrode@redhat.com> - 3.14.2-17
+- Add versioned requires with gnome-shell
+  Resolves: #1294546
+
+* Wed Apr 20 2016 Ray Strode <rstrode@redhat.com> - 3.14.2-16
+- Be more resiliant against flakey DNS with XDMCP
+  Resolves: #1286631
+
+* Wed Apr 20 2016 Ray Strode <rstrode@redhat.com> - 3.14.2-15
+- Fix language chooser on KDE only systems
+  Resolves: #1298753
+
+* Tue Apr 19 2016 Ray Strode <rstrode@redhat.com> - 3.14.2-14
+- Fix ups to previous patch
+  Related: #1282577
+
+* Mon Apr 18 2016 Ray Strode <rstrode@redhat.com> 3.14.2-13
+- Allow PostLogin script to show windows
+  Resolves: #1282577
+
 * Tue Aug 18 2015 Ray Strode <rstrode@redhat.com> 3.14.2-12
 - don't log to systemd journal so logs end up in the same
   place they did in 7.1
