@@ -12,7 +12,7 @@
 Summary: The GNOME Display Manager
 Name: gdm
 Version: 3.14.2
-Release: 19%{?dist}
+Release: 20%{?dist}
 Epoch: 1
 License: GPLv2+
 Group: User Interface/X
@@ -332,6 +332,10 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor >&/dev/null || :
 %{_libdir}/pkgconfig/gdm.pc
 
 %changelog
+* Fri Mar 17 2017 Ray Strode <rstrode@redhat.com> - 3.14.2-20
+- Fix bug where console user is logged out when XDMCP user logs off
+  Resolves: #1431662
+
 * Wed Sep 21 2016 Ray Strode <rstrode@redhat.com> - 3.14.2-19
 - Add error traps around XKillClient calls, fixes regression
   on logout
