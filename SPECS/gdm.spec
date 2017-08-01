@@ -11,60 +11,74 @@
 
 Summary: The GNOME Display Manager
 Name: gdm
-Version: 3.14.2
-Release: 20%{?dist}
+Version: 3.22.3
+Release: 11%{?dist}
 Epoch: 1
 License: GPLv2+
 Group: User Interface/X
 URL: http://download.gnome.org/sources/gdm
 #VCS: git:git://git.gnome.org/gdm
-Source: http://download.gnome.org/sources/gdm/3.14/gdm-%{version}.tar.xz
+Source: http://download.gnome.org/sources/gdm/3.22/gdm-%{version}.tar.xz
 Source1: org.gnome.login-screen.gschema.override
-Patch0:  add-postlogin.patch
-Patch1:  fix-headless.patch
-Patch2:  fix-lang-changes.patch
-Patch3:  audit-4.patch
-Patch4:  fix-restarts.patch
-Patch10: clear-screen.patch
-Patch11: fix-post-login.patch
-Patch12: fix-language-chooser.patch
-Patch13: dont-require-working-rdns.patch
-Patch14: notify-xdmcp-about-session-end.patch
-Patch15: fix-xdmcp-unlock.patch
+Source2: ja.po
+Patch0: 0001-Honor-initial-setup-being-disabled-by-distro-install.patch
+Patch1: 0001-manager-be-more-robust-against-autologin-having-an-i.patch
+Patch2: 0003-launch-environment-fix-crasher-when-session-mode-isn.patch
+Patch3: 0004-manager-drop-some-erroneous-code.patch
+Patch4: 0005-launch-environment-implement-hostname-selected-signa.patch
+Patch5: 0006-manager-fix-up-support-for-chooser.patch
+Patch6: 0007-xdmcp-display-don-t-set-MANAGED-until-we-ve-connecte.patch
+Patch7: 0008-xdmcp-display-factory-fix-signal-prototype.patch
+Patch8: 0009-xdmcp-display-factory-explicitly-stop-greeter-sessio.patch
+Patch9: 0010-chooser-fix-duplicate-entry-in-the-list.patch
+Patch10: 0011-chooser-make-host-list-fill-the-dialog.patch
+Patch11: 0012-chooser-switch-to-browse-selection-mode.patch
+Patch12: 0013-chooser-filter-out-duplicate-hostnames.patch
+
+Patch13: 0001-local-display-factory-add-missing-comma-to-fix-user-.patch
+
+Patch14: 0001-manager-make-sure-we-end-up-on-a-login-screen.patch
+Patch15: 0002-manager-stop-transient-greeter-session-when-done-wit.patch
+Patch16: 0001-manager-update-session-id-property-when-reusing-disp.patch
+
+Patch80: 0001-Revert-session-forward-is-initial-from-display-to-wo.patch
+Patch81: 0001-worker-add-compat-patch-to-make-new-worker-work-with.patch
+
+Patch95:  audit-4.patch
+Patch96: clear-screen.patch
+Patch97: 0001-gdm.conf-custom.in-strip-out-reference-to-wayland.patch
 Patch98: system-dconf.patch
 Patch99: classic-session.patch
 
-BuildRequires: pkgconfig(libcanberra-gtk)
-BuildRequires: pango-devel >= 0:%{pango_version}
-BuildRequires: gtk3-devel >= 0:%{gtk3_version}
+BuildRequires: git
 BuildRequires: pam-devel >= 0:%{pam_version}
-BuildRequires: fontconfig >= 0:%{fontconfig_version}
 BuildRequires: desktop-file-utils >= %{desktop_file_utils_version}
 BuildRequires: libtool automake autoconf
 BuildRequires: libattr-devel
 BuildRequires: gettext
 BuildRequires: libdmx-devel
 BuildRequires: audit-libs-devel >= %{libauditver}
-BuildRequires: gobject-introspection-devel
 BuildRequires: autoconf automake libtool
 BuildRequires: intltool
 %ifnarch s390 s390x ppc ppc64
 BuildRequires: xorg-x11-server-Xorg
 %endif
 BuildRequires: nss-devel >= %{nss_version}
-BuildRequires: libselinux-devel
-BuildRequires: check-devel
-BuildRequires: iso-codes-devel
-BuildRequires: libxklavier-devel >= 4.0
-BuildRequires: upower-devel >= 0.9.7
-BuildRequires: libXdmcp-devel
-BuildRequires: dbus-glib-devel
-BuildRequires: GConf2-devel
 BuildRequires: pkgconfig(accountsservice) >= 0.6.3
-BuildRequires: pkgconfig(libsystemd-login)
-BuildRequires: pkgconfig(libsystemd-daemon)
+BuildRequires: pkgconfig(check)
+BuildRequires: pkgconfig(gobject-introspection-1.0)
+BuildRequires: pkgconfig(gtk+-3.0) >= %{gtk3_version}
+BuildRequires: pkgconfig(iso-codes)
+BuildRequires: pkgconfig(libcanberra-gtk3)
+BuildRequires: pkgconfig(libselinux)
+BuildRequires: pkgconfig(libsystemd)
 BuildRequires: pkgconfig(ply-boot-client)
+BuildRequires: pkgconfig(systemd)
+BuildRequires: pkgconfig(x11)
+BuildRequires: pkgconfig(xau)
+BuildRequires: libXdmcp-devel
 BuildRequires: systemd
+BuildRequires: keyutils-libs-devel
 BuildRequires: dconf
 
 Requires(pre):    /usr/sbin/useradd
@@ -81,7 +95,7 @@ Requires: dconf
 Requires: gnome-keyring-pam
 Requires: gnome-session
 Requires: gnome-settings-daemon >= 2.21.92
-Requires: gnome-shell >= 3.14.2
+Requires: gnome-shell
 Requires: iso-codes
 # We need 1.0.4-5 since it lets us use "localhost" in auth cookies
 Requires: libXau >= 1.0.4-4
@@ -118,23 +132,12 @@ The gdm-devel package contains headers and other
 files needed to build custom greeters.
 
 %prep
-%setup -q
-%patch0 -p1 -b .add-postlogin
-%patch1 -p1 -b .fix-headless
-%patch2 -p1 -b .fix-lang-changes
-%patch3 -p1 -b .audit-4
-%patch4 -p1 -b .fix-restarts
-%patch10 -p1 -b .clear-screen
-%patch11 -p1 -b .fix-post-login
-%patch12 -p1 -b .fix-language-chooser
-%patch13 -p1 -b .dont-require-working-rdns
-%patch14 -p1 -b .notify-xdmcp-about-session-end
-%patch15 -p1 -b .fix-xdmcp-unlock
-%patch98 -p1 -b .system-dconf
-%patch99 -p1 -b .classic-session
+%autosetup -S git
 
-autoreconf -i -f
-intltoolize -f
+cp -f $RPM_SOURCE_DIR/ja.po po
+
+intltoolize --force --copy --automake
+autoreconf --force --install --verbose
 
 %build
 
@@ -146,6 +149,7 @@ intltoolize -f
            --enable-console-helper \
            --with-plymouth \
            --disable-systemd-journal \
+           --disable-user-display-server \
            --with-selinux
 
 # drop unneeded direct library deps with --as-needed
@@ -165,7 +169,7 @@ make install DESTDIR=$RPM_BUILD_ROOT
 rm -f $RPM_BUILD_ROOT%{_sysconfdir}/pam.d/gdm
 
 # add logo to shell greeter
-cp $RPM_SOURCE_DIR/org.gnome.login-screen.gschema.override $RPM_BUILD_ROOT%{_datadir}/glib-2.0/schemas
+cp %{SOURCE1} $RPM_BUILD_ROOT%{_datadir}/glib-2.0/schemas
 
 mkdir -p $RPM_BUILD_ROOT%{_sysconfdir}/dconf/db/gdm.d/locks
 
@@ -294,13 +298,14 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor >&/dev/null || :
 %dir %{_sysconfdir}/gdm/PreSession
 %dir %{_sysconfdir}/gdm/PostSession
 %dir %{_sysconfdir}/gdm/PostLogin
-%{_datadir}/gnome-session/sessions/gdm-shell.session
 %{_datadir}/pixmaps/*.png
 %{_datadir}/glib-2.0/schemas/org.gnome.login-screen.gschema.xml
 %{_datadir}/glib-2.0/schemas/org.gnome.login-screen.gschema.override
 %{_libexecdir}/gdm-host-chooser
 %{_libexecdir}/gdm-session-worker
 %{_libexecdir}/gdm-simple-chooser
+%{_libexecdir}/gdm-wayland-session
+%{_libexecdir}/gdm-x-session
 %{_sbindir}/gdm
 %{_bindir}/gdmflexiserver
 %{_bindir}/gdm-screenshot
@@ -311,6 +316,7 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor >&/dev/null || :
 %{_datadir}/gdm/locale.alias
 %{_datadir}/gdm/gdb-cmd
 %{_libdir}/girepository-1.0/Gdm-1.0.typelib
+%{_libdir}/security/pam_gdm.so
 %{_libdir}/libgdm*.so*
 %dir %{_localstatedir}/log/gdm
 %attr(1770, gdm, gdm) %dir %{_localstatedir}/lib/gdm
@@ -332,9 +338,53 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor >&/dev/null || :
 %{_libdir}/pkgconfig/gdm.pc
 
 %changelog
-* Fri Mar 17 2017 Ray Strode <rstrode@redhat.com> - 3.14.2-20
-- Fix bug where console user is logged out when XDMCP user logs off
-  Resolves: #1431662
+* Tue May 30 2017 Ray Strode <rstrode@redhat.com> - 3.22.3-11
+- Add japanese translation
+  Resolves: #1449632
+
+* Fri May 12 2017 Ray Strode <rstrode@redhat.com> - 3.22.3-10
+- Add patches to try to maintain some semblance of compatibility
+  when live upgrading between 7.3 and 7.4
+  Related: #1448786
+
+* Thu May 04 2017 Ray Strode <rstrode@redhat.com> - 3.22.3-9
+- Make sure reauthentication is run within the user
+  session.
+  Resolves:#1448209
+
+* Wed Apr 05 2017 Ray Strode <rstrode@redhat.com> 3.22.3-8
+- Reap transient login screens when they are no longer needed
+- Jump to login screen if we end up on a blank VT
+  Resolves: #1301028
+
+* Mon Apr 03 2017 Ray Strode <rstrode@redhat.com> - 3.22.3-7
+- Fix user switching
+  Related: #1386862
+
+* Fri Mar 31 2017 Ray Strode <rstrode@redhat.com> - 3.22.3-6
+- Fix indirect XDMCP
+  Resolves: #1273156
+
+* Thu Mar 16 2017 Ray Strode <rstrode@redhat.com> - 3.22.3-5
+- Attempt to fix po file installation
+  Related: #1386862
+
+* Thu Mar 16 2017 Ray Strode <rstrode@redhat.com> - 3.22.3-4
+- Drop reference to wayland in config file
+- use autosetup to simplify spec maintenance
+  Related: #1386862
+
+* Fri Mar 10 2017 Ray Strode <rstrode@redhat.com> - 3.22.3-3
+- Don't fall over if autologin user isn't available
+  Resolves #1373837
+
+* Thu Mar  9 2017 Rui Matos <rmatos@redhat.com> - 1:3.22.3-2
+- Honor anaconda's firstboot being disabled
+  Resolves: #1226819
+
+* Mon Mar 06 2017 Ray Strode <rstrode@redhat.com> - 3.22.3-1
+- Rebase to 3.22.3
+  Resolves: #1386862
 
 * Wed Sep 21 2016 Ray Strode <rstrode@redhat.com> - 3.14.2-19
 - Add error traps around XKillClient calls, fixes regression
