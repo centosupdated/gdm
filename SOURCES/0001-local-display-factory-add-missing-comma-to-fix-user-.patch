@@ -1,0 +1,87 @@
+From 4b07f66e36bb00d022494c9118e4dc12921bce6d Mon Sep 17 00:00:00 2001
+From: Ray Strode <rstrode@redhat.com>
+Date: Mon, 3 Apr 2017 13:25:58 -0400
+Subject: [PATCH] local-display-factory: add missing comma to fix user
+ switching
+
+commit 4b47633b36a22195e7976a8e597862eff695ca86 refactored some code
+and inadvertently dropped an important comma, which broke user
+switching.
+
+This commit reintroduces the comma.
+
+https://bugzilla.gnome.org/show_bug.cgi?id=780879
+---
+ daemon/gdm-local-display-factory.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/daemon/gdm-local-display-factory.c b/daemon/gdm-local-display-factory.c
+index 70987c71..7a4643d0 100644
+--- a/daemon/gdm-local-display-factory.c
++++ b/daemon/gdm-local-display-factory.c
+@@ -192,61 +192,61 @@ store_display (GdmLocalDisplayFactory *factory,
+   /org/gnome/DisplayManager/Manager \
+   org.gnome.DisplayManager.Manager.GetDisplays
+ */
+ gboolean
+ gdm_local_display_factory_create_transient_display (GdmLocalDisplayFactory *factory,
+                                                     char                  **id,
+                                                     GError                **error)
+ {
+         gboolean         ret;
+         GdmDisplay      *display = NULL;
+ 
+         g_return_val_if_fail (GDM_IS_LOCAL_DISPLAY_FACTORY (factory), FALSE);
+ 
+         ret = FALSE;
+ 
+         g_debug ("GdmLocalDisplayFactory: Creating transient display");
+ 
+ #ifdef ENABLE_USER_DISPLAY_SERVER
+         display = gdm_local_display_new ();
+ #else
+         if (display == NULL) {
+                 guint32 num;
+ 
+                 num = take_next_display_number (factory);
+ 
+                 display = gdm_legacy_display_new (num);
+         }
+ #endif
+ 
+         g_object_set (display,
+-                      "seat-id", "seat0"
++                      "seat-id", "seat0",
+                       "allow-timed-login", FALSE,
+                       NULL);
+ 
+         store_display (factory, display);
+ 
+         if (! gdm_display_manage (display)) {
+                 display = NULL;
+                 goto out;
+         }
+ 
+         if (! gdm_display_get_id (display, id, NULL)) {
+                 display = NULL;
+                 goto out;
+         }
+ 
+         ret = TRUE;
+  out:
+         /* ref either held by store or not at all */
+         g_object_unref (display);
+ 
+         return ret;
+ }
+ 
+ static void
+ on_display_status_changed (GdmDisplay             *display,
+                            GParamSpec             *arg1,
+                            GdmLocalDisplayFactory *factory)
+ {
+         int              status;
+         GdmDisplayStore *store;
+-- 
+2.12.0
+
