@@ -12,7 +12,7 @@
 Summary: The GNOME Display Manager
 Name: gdm
 Version: 3.22.3
-Release: 12%{?dist}
+Release: 13%{?dist}
 Epoch: 1
 License: GPLv2+
 Group: User Interface/X
@@ -44,6 +44,7 @@ Patch16: 0001-manager-update-session-id-property-when-reusing-disp.patch
 Patch80: 0001-Revert-session-forward-is-initial-from-display-to-wo.patch
 Patch81: 0001-worker-add-compat-patch-to-make-new-worker-work-with.patch
 Patch82: 0001-legacy-display-ensure-X-server-is-dead-when-respawni.patch
+Patch83: 0001-manager-fix-dangling-pointer-free.patch
 
 Patch95:  audit-4.patch
 Patch96: clear-screen.patch
@@ -339,6 +340,10 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor >&/dev/null || :
 %{_libdir}/pkgconfig/gdm.pc
 
 %changelog
+* Mon Dec 04 2017 Ray Strode <rstrode@redhat.com> - 3.22.3-13
+- fix reauth crash
+  Resolves: #1519250
+
 * Wed Jul 12 2017 Ray Strode <rstrode@redhat.com> - 3.22.3-12
 - Ensure X server is dead after logout
   Resolves: #1469755
