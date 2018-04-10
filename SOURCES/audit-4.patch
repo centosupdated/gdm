@@ -1,7 +1,7 @@
-From 328f7544bf77891b76af091af8e179f4e003050a Mon Sep 17 00:00:00 2001
+From a17354e67eab4a294c30ec3e8b407057c6fb5f80 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Fri, 3 Jul 2015 14:39:33 -0400
-Subject: [PATCH] server: add -audit 4 to default flags
+Subject: [PATCH 4/8] server: add -audit 4 to default flags
 
 ---
  daemon/gdm-server.c    | 2 +-
@@ -9,10 +9,10 @@ Subject: [PATCH] server: add -audit 4 to default flags
  2 files changed, 3 insertions(+), 1 deletion(-)
 
 diff --git a/daemon/gdm-server.c b/daemon/gdm-server.c
-index 6357d344..2e8c0562 100644
+index 83fba99c..5bd9725c 100644
 --- a/daemon/gdm-server.c
 +++ b/daemon/gdm-server.c
-@@ -199,61 +199,61 @@ gdm_server_launch_sigusr1_thread_if_needed (void)
+@@ -191,61 +191,61 @@ gdm_server_launch_sigusr1_thread_if_needed (void)
          static GThread *sigusr1_thread;
  
          if (sigusr1_thread == NULL) {
@@ -76,7 +76,7 @@ index 6357d344..2e8c0562 100644
          if (server->priv->display_seat_id == NULL ||
              strcmp (server->priv->display_seat_id, "seat0") == 0) {
 diff --git a/daemon/gdm-x-session.c b/daemon/gdm-x-session.c
-index b919e6e9..80fc09b8 100644
+index 88fe96f4..a499a342 100644
 --- a/daemon/gdm-x-session.c
 +++ b/daemon/gdm-x-session.c
 @@ -247,60 +247,62 @@ spawn_x_server (State        *state,
@@ -143,5 +143,5 @@ index b919e6e9..80fc09b8 100644
  
          display_number = g_data_input_stream_read_line (data_stream,
 -- 
-2.11.1
+2.14.2
 

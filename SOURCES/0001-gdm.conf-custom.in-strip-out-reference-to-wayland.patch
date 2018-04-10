@@ -1,4 +1,4 @@
-From 539b8a08787f86586eabe8fd502ec2faff5a74d9 Mon Sep 17 00:00:00 2001
+From e21c8b8fcdd3365ac19ae4024c0f615526358072 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Thu, 16 Mar 2017 10:52:41 -0400
 Subject: [PATCH] gdm.conf-custom.in: strip out reference to wayland
@@ -29,5 +29,5 @@ index 67ebca39..73d0b5f4 100644
  #Enable=true
  
 -- 
-2.11.1
+2.14.2
 
