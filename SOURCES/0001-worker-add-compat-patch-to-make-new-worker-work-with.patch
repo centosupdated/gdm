@@ -1,4 +1,4 @@
-From cc1eef39a91bdff761791a4ccb6074cca0888ea1 Mon Sep 17 00:00:00 2001
+From be25f936f6568af9019bf446c3cf2a19de5e167f Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@localhost.localdomain>
 Date: Fri, 12 May 2017 15:20:14 -0400
 Subject: [PATCH] worker: add compat patch to make new worker work with old
@@ -9,10 +9,10 @@ Subject: [PATCH] worker: add compat patch to make new worker work with old
  1 file changed, 17 insertions(+)
 
 diff --git a/daemon/gdm-session-worker.c b/daemon/gdm-session-worker.c
-index dffc8917..81aaa5e7 100644
+index 10ecccb0..f71594c2 100644
 --- a/daemon/gdm-session-worker.c
 +++ b/daemon/gdm-session-worker.c
-@@ -2897,69 +2897,86 @@ gdm_session_worker_handle_setup_for_user (GdmDBusWorker         *object,
+@@ -3140,69 +3140,86 @@ gdm_session_worker_handle_setup_for_user (GdmDBusWorker         *object,
  static gboolean
  gdm_session_worker_handle_setup_for_program (GdmDBusWorker         *object,
                                               GDBusMethodInvocation *invocation,
@@ -100,5 +100,5 @@ index dffc8917..81aaa5e7 100644
          g_debug ("GdmSessionWorker: client connected to reauthentication server");
  }
 -- 
-2.12.2
+2.14.2
 

@@ -1,7 +1,7 @@
-From b8c0d62a660b7a48993feef40947a79be80f729f Mon Sep 17 00:00:00 2001
+From 45848cf2625eaec34a07c03fdee624c8a2cb76de Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Wed, 3 Apr 2013 10:28:09 -0400
-Subject: [PATCH] session: change default session
+Subject: [PATCH 8/8] session: change default session
 
 We default to gnome-classic in rhel, unless overridden
 by /etc/sysconfig/desktop
@@ -10,10 +10,11 @@ by /etc/sysconfig/desktop
  1 file changed, 100 insertions(+)
 
 diff --git a/daemon/gdm-session.c b/daemon/gdm-session.c
-index e69291fb..81341554 100644
+index f62f77d0..d6f1e121 100644
 --- a/daemon/gdm-session.c
 +++ b/daemon/gdm-session.c
-@@ -492,75 +492,175 @@ get_session_command_for_name (GdmSession  *self,
+@@ -495,76 +495,176 @@ get_session_command_for_name (GdmSession  *self,
+ {
          gboolean res;
          char    *filename;
  
@@ -43,7 +44,7 @@ index e69291fb..81341554 100644
      return setlocale (LC_MESSAGES, NULL);
  }
  
- static const char *
++static const char *
 +get_configured_default_session_name (GdmSession *self)
 +{
 +        static const char *config_file = "/etc/sysconfig/desktop";
@@ -122,10 +123,10 @@ index e69291fb..81341554 100644
 +        return session_name;
 +}
 +
-+static const char *
+ static const char *
  get_fallback_session_name (GdmSession *self)
  {
-         const char    **search_dirs;
+         char          **search_dirs;
 +        const char     *configured_session;
          int             i;
          char           *name;
@@ -190,5 +191,5 @@ index e69291fb..81341554 100644
                          if (!g_str_has_suffix (base_name, ".desktop")) {
                                  continue;
 -- 
-2.11.1
+2.14.2
 

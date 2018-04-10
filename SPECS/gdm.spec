@@ -11,8 +11,8 @@
 
 Summary: The GNOME Display Manager
 Name: gdm
-Version: 3.22.3
-Release: 13%{?dist}
+Version: 3.26.2.1
+Release: 5%{?dist}
 Epoch: 1
 License: GPLv2+
 Group: User Interface/X
@@ -21,36 +21,25 @@ URL: http://download.gnome.org/sources/gdm
 Source: http://download.gnome.org/sources/gdm/3.22/gdm-%{version}.tar.xz
 Source1: org.gnome.login-screen.gschema.override
 Source2: ja.po
+
 Patch0: 0001-Honor-initial-setup-being-disabled-by-distro-install.patch
-Patch1: 0001-manager-be-more-robust-against-autologin-having-an-i.patch
-Patch2: 0003-launch-environment-fix-crasher-when-session-mode-isn.patch
-Patch3: 0004-manager-drop-some-erroneous-code.patch
-Patch4: 0005-launch-environment-implement-hostname-selected-signa.patch
-Patch5: 0006-manager-fix-up-support-for-chooser.patch
-Patch6: 0007-xdmcp-display-don-t-set-MANAGED-until-we-ve-connecte.patch
-Patch7: 0008-xdmcp-display-factory-fix-signal-prototype.patch
-Patch8: 0009-xdmcp-display-factory-explicitly-stop-greeter-sessio.patch
-Patch9: 0010-chooser-fix-duplicate-entry-in-the-list.patch
-Patch10: 0011-chooser-make-host-list-fill-the-dialog.patch
-Patch11: 0012-chooser-switch-to-browse-selection-mode.patch
-Patch12: 0013-chooser-filter-out-duplicate-hostnames.patch
 
-Patch13: 0001-local-display-factory-add-missing-comma-to-fix-user-.patch
+patch10: 0001-Revert-session-don-t-call-gdm_session_defaults_chang.patch
 
-Patch14: 0001-manager-make-sure-we-end-up-on-a-login-screen.patch
-Patch15: 0002-manager-stop-transient-greeter-session-when-done-wit.patch
-Patch16: 0001-manager-update-session-id-property-when-reusing-disp.patch
+Patch20: 0001-Revert-session-forward-is-initial-from-display-to-wo.patch
+Patch21: 0001-worker-add-compat-patch-to-make-new-worker-work-with.patch
 
-Patch80: 0001-Revert-session-forward-is-initial-from-display-to-wo.patch
-Patch81: 0001-worker-add-compat-patch-to-make-new-worker-work-with.patch
-Patch82: 0001-legacy-display-ensure-X-server-is-dead-when-respawni.patch
-Patch83: 0001-manager-fix-dangling-pointer-free.patch
+# breaks upgrades
+Patch40: 0001-Revert-data-Add-gnome-login.session.patch
+# we don't have new enough dbus for this and don't need it with our old dbus
+Patch41: 0001-Revert-gdm-sessions-force-a-session-bus-for-non-seat.patch
 
-Patch95:  audit-4.patch
-Patch96: clear-screen.patch
-Patch97: 0001-gdm.conf-custom.in-strip-out-reference-to-wayland.patch
-Patch98: system-dconf.patch
-Patch99: classic-session.patch
+Patch90: audit-4.patch
+Patch91: clear-screen.patch
+Patch92: 0001-gdm.conf-custom.in-strip-out-reference-to-wayland.patch
+Patch93: system-dconf.patch
+Patch94: classic-session.patch
+Patch95: 0001-data-drop-pam_gdm-reintroduce-pam_env-postlogin.patch
 
 BuildRequires: git
 BuildRequires: pam-devel >= 0:%{pam_version}
@@ -128,10 +117,21 @@ log out, and when user-switching.
 Summary: Development files for gdm
 Group: Development/Libraries
 Requires: %{name}%{?_isa} = %{epoch}:%{version}-%{release}
+Requires: gdm-pam-extensions-devel = %{epoch}:%{version}-%{release}
 
 %description devel
 The gdm-devel package contains headers and other
 files needed to build custom greeters.
+
+%package pam-extensions-devel
+Summary: Macros for developing GDM extensions to PAM
+Group: Development/Libraries
+Requires: pam-devel
+
+%description pam-extensions-devel
+The gdm-pam-extensions-devel package contains headers and other
+files that are helpful to PAM modules wishing to support
+GDM specific authentication features.
 
 %prep
 %autosetup -S git
@@ -152,6 +152,7 @@ autoreconf --force --install --verbose
            --with-plymouth \
            --disable-systemd-journal \
            --disable-user-display-server \
+           --enable-wayland-support \
            --with-selinux
 
 # drop unneeded direct library deps with --as-needed
@@ -320,7 +321,7 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor >&/dev/null || :
 %{_libdir}/girepository-1.0/Gdm-1.0.typelib
 %{_libdir}/security/pam_gdm.so
 %{_libdir}/libgdm*.so*
-%dir %{_localstatedir}/log/gdm
+%attr(0711, root, gdm) %dir %{_localstatedir}/log/gdm
 %attr(1770, gdm, gdm) %dir %{_localstatedir}/lib/gdm
 %attr(0711, root, gdm) %dir /run/gdm
 %attr(1755, root, gdm) %dir %{_localstatedir}/cache/gdm
@@ -336,13 +337,62 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor >&/dev/null || :
 %files devel
 %dir %{_includedir}/gdm
 %{_includedir}/gdm/*.h
+%exclude %{_includedir}/gdm/gdm-pam-extensions.h
 %{_datadir}/gir-1.0/Gdm-1.0.gir
 %{_libdir}/pkgconfig/gdm.pc
 
+%files pam-extensions-devel
+%{_includedir}/gdm/gdm-pam-extensions.h
+%{_libdir}/pkgconfig/gdm-pam-extensions.pc
+
 %changelog
-* Mon Dec 04 2017 Ray Strode <rstrode@redhat.com> - 3.22.3-13
-- fix reauth crash
-  Resolves: #1519250
+* Wed Feb 14 2018 Ray Strode <rstrode@redhat.com> - 3.26.2.1-5
+- Fix bullet in session list
+  Resolves: #1527145
+
+* Tue Jan 30 2018 Ray Strode <rstrode@redhat.com> - 3.26.2.1-4
+- Repair autologin PAM configuration following rebase.
+  Resolves: #1539106
+
+* Tue Nov 14 2017 Ray Strode <rstrode@redhat.com> - 3.26.2.1-3
+- Split PAM macros off into new subpackage
+  Resolves: #1512213
+
+* Mon Nov 13 2017 Ray Strode <rstrode@redhat.com> - 3.26.2.1-2
+- Fix permissions on log dir
+  Resolves: #1275532
+
+* Tue Oct 31 2017 Ray Strode <rstrode@redhat.com> - 3.26.2.1-1
+- Update to 3.26.2.1
+  Integrates a lot of the downstream patches
+  Related: #1481740
+- Fixes race condition introduced by list display patch
+  Related: #1413900
+
+* Tue Oct 17 2017 Ray Strode <rstrode@redhat.com> - 3.26.1-3
+- Revert patch that calls dbus-run-session
+  Related: #1481740
+
+* Fri Oct 13 2017 Ray Strode <rstrode@redhat.com> - 3.26.1-2
+- Fix a few warnings discovered by coverity
+  Related: #1481740
+
+* Wed Oct 11 2017 Ray Strode <rstrode@redhat.com> - 3.26.1-1
+- Update to 3.26.1
+  Resolves: #1489359
+  Related:  #1481740
+- Enable wayland support
+  Resolves: #1481740
+- Fix bogus wtmp entries
+  Resolves: #1391156
+
+* Tue Aug 15 2017 Ray Strode <rstrode@redhat.com> - 3.22.3-14
+- Fix memory corruption bug when user switching
+  Resolves: #1477289
+
+* Wed Jul 26 2017 Ray Strode <rstrode@redhat.com> - 3.22.3-13
+- Add support for displaying lists
+  Resolves: #1413900
 
 * Wed Jul 12 2017 Ray Strode <rstrode@redhat.com> - 3.22.3-12
 - Ensure X server is dead after logout
