@@ -1,4 +1,4 @@
-From cbddcc7c8cc8dcccc8c9a616e1decf8a3ed1cb87 Mon Sep 17 00:00:00 2001
+From c35c3fa71f3ecdc4c12d4b90200e41c9ea658366 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Fri, 13 Oct 2017 13:56:22 -0400
 Subject: [PATCH] Revert "data: Add gnome-login.session"
@@ -12,10 +12,13 @@ This reverts commit 1073f0e792d9d5bf9d53bddb6e51177c8024c2b3.
  delete mode 100644 data/gnome-login.session.in
 
 diff --git a/data/Makefile.am b/data/Makefile.am
-index c10c9151..f2875fcb 100644
+index a47e7900..f69ec12d 100644
 --- a/data/Makefile.am
 +++ b/data/Makefile.am
-@@ -59,74 +59,63 @@ schemas_in_files = gdm.schemas.in
+@@ -56,74 +56,63 @@ gsettings_SCHEMAS = org.gnome.login-screen.gschema.xml
+ 
+ schemasdir = $(pkgdatadir)
+ schemas_in_files = gdm.schemas.in
  schemas_DATA = $(schemas_in_files:.schemas.in=.schemas)
  
  gdm.schemas.in: $(srcdir)/gdm.schemas.in.in
@@ -32,9 +35,6 @@ index c10c9151..f2875fcb 100644
  		-e 's,[@]ALWAYS_RESTART_SERVER[@],$(ALWAYS_RESTART_SERVER),g' \
  		-e 's,[@]X_CONFIG_OPTIONS[@],$(X_CONFIG_OPTIONS),g' \
  		-e 's,[@]X_SERVER[@],$(X_SERVER),g' \
- 		-e 's,[@]X_XNEST_CMD[@],$(X_XNEST_CMD),g' \
- 		-e 's,[@]X_XNEST_CONFIG_OPTIONS[@],$(X_XNEST_CONFIG_OPTIONS),g' \
- 		-e 's,[@]X_XNEST_UNSCALED_FONTPATH[@],$(X_XNEST_UNSCALED_FONTPATH),g' \
  		-e 's,[@]GDM_RBAC_SYSCMD_KEYS[@],$(GDM_RBAC_SYSCMD_KEYS),g' \
  		-e 's,[@]datadir[@],$(datadir),g' \
  		-e 's,[@]gdmconfdir[@],$(gdmconfdir),g' \
@@ -90,14 +90,14 @@ index c10c9151..f2875fcb 100644
  	pam-lfs/gdm-autologin.pam		\
  	pam-lfs/gdm-launch-environment.pam	\
  	pam-lfs/gdm-fingerprint.pam		\
-@@ -163,61 +152,60 @@ endif
- 
+@@ -164,61 +153,60 @@ udevrules_DATA = 61-gdm.rules
  EXTRA_DIST +=			\
  	$(dconf_db_files)	\
  	$(schemas_in_files)	\
  	$(schemas_DATA)		\
  	$(dbusconf_in_files)	\
  	$(localealias_DATA)	\
+ 	$(udevrules_DATA)	\
  	gdm.schemas.in.in	\
  	gdm.conf-custom.in 	\
  	Xsession.in 		\
@@ -200,13 +200,13 @@ index 603903e6..f109e0a9 100644
  media=''
 diff --git a/data/gnome-login.session.in b/data/gnome-login.session.in
 deleted file mode 100644
-index 764afd15..00000000
+index fbc10580..00000000
 --- a/data/gnome-login.session.in
 +++ /dev/null
 @@ -1,3 +0,0 @@
 -[GNOME Session]
 -Name=Display Manager
--RequiredComponents=org.gnome.Shell;org.gnome.SettingsDaemon.A11yKeyboard;org.gnome.SettingsDaemon.A11ySettings;org.gnome.SettingsDaemon.Clipboard;org.gnome.SettingsDaemon.Color;org.gnome.SettingsDaemon.Datetime;org.gnome.SettingsDaemon.Housekeeping;org.gnome.SettingsDaemon.Keyboard;org.gnome.SettingsDaemon.MediaKeys;org.gnome.SettingsDaemon.Mouse;org.gnome.SettingsDaemon.Power;org.gnome.SettingsDaemon.PrintNotifications;org.gnome.SettingsDaemon.Rfkill;org.gnome.SettingsDaemon.ScreensaverProxy;org.gnome.SettingsDaemon.Sharing;org.gnome.SettingsDaemon.Smartcard;org.gnome.SettingsDaemon.Sound;org.gnome.SettingsDaemon.Wacom;org.gnome.SettingsDaemon.XSettings;
+-RequiredComponents=org.gnome.Shell;org.gnome.SettingsDaemon.A11ySettings;org.gnome.SettingsDaemon.Clipboard;org.gnome.SettingsDaemon.Color;org.gnome.SettingsDaemon.Datetime;org.gnome.SettingsDaemon.Housekeeping;org.gnome.SettingsDaemon.Keyboard;org.gnome.SettingsDaemon.MediaKeys;org.gnome.SettingsDaemon.Mouse;org.gnome.SettingsDaemon.Power;org.gnome.SettingsDaemon.PrintNotifications;org.gnome.SettingsDaemon.Rfkill;org.gnome.SettingsDaemon.ScreensaverProxy;org.gnome.SettingsDaemon.Sharing;org.gnome.SettingsDaemon.Smartcard;org.gnome.SettingsDaemon.Sound;org.gnome.SettingsDaemon.Wacom;org.gnome.SettingsDaemon.XSettings;
 -- 
-2.14.2
+1.8.3.1
 

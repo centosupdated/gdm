@@ -2,29 +2,24 @@
 %global _hardened_build 1
 
 %define libauditver 1.0.6
-%define pango_version 1.2.0
 %define gtk3_version 2.99.2
 %define pam_version 0.99.8.1-11
 %define desktop_file_utils_version 0.2.90
 %define nss_version 3.11.1
-%define fontconfig_version 2.6.0
 
-Summary: The GNOME Display Manager
 Name: gdm
-Version: 3.26.2.1
-Release: 5%{?dist}
 Epoch: 1
+Version: 3.28.2
+Release: 9%{?dist}
+Summary: The GNOME Display Manager
+
 License: GPLv2+
-Group: User Interface/X
-URL: http://download.gnome.org/sources/gdm
-#VCS: git:git://git.gnome.org/gdm
-Source: http://download.gnome.org/sources/gdm/3.22/gdm-%{version}.tar.xz
+URL: https://wiki.gnome.org/Projects/GDM
+Source0: http://download.gnome.org/sources/gdm/3.28/gdm-%{version}.tar.xz
 Source1: org.gnome.login-screen.gschema.override
 Source2: ja.po
 
 Patch0: 0001-Honor-initial-setup-being-disabled-by-distro-install.patch
-
-patch10: 0001-Revert-session-don-t-call-gdm_session_defaults_chang.patch
 
 Patch20: 0001-Revert-session-forward-is-initial-from-display-to-wo.patch
 Patch21: 0001-worker-add-compat-patch-to-make-new-worker-work-with.patch
@@ -34,6 +29,17 @@ Patch40: 0001-Revert-data-Add-gnome-login.session.patch
 # we don't have new enough dbus for this and don't need it with our old dbus
 Patch41: 0001-Revert-gdm-sessions-force-a-session-bus-for-non-seat.patch
 
+Patch50: 0001-data-change-cirrus-blacklist-to-use-gdm-disable-wayl.patch
+
+Patch60: 0001-manager-plug-leak-in-maybe_activate_other_session.patch
+Patch61: 0002-manager-start-login-screen-if-old-one-is-finished.patch
+Patch62: 0003-manager-don-t-bail-if-session-disappears-out-from-un.patch
+Patch63: 0004-manager-make-get_login_window_session_id-fail-if-no-.patch
+Patch64: 0005-daemon-try-harder-to-get-to-a-login-screen-at-logout.patch
+Patch65: 0006-daemon-ensure-is-initial-bit-is-transferred-to-new-l.patch
+
+Patch70: 0001-daemon-gdm-session-record.c-open-close-the-utmp-data.patch
+
 Patch90: audit-4.patch
 Patch91: clear-screen.patch
 Patch92: 0001-gdm.conf-custom.in-strip-out-reference-to-wayland.patch
@@ -41,18 +47,19 @@ Patch93: system-dconf.patch
 Patch94: classic-session.patch
 Patch95: 0001-data-drop-pam_gdm-reintroduce-pam_env-postlogin.patch
 
-BuildRequires: git
 BuildRequires: pam-devel >= 0:%{pam_version}
 BuildRequires: desktop-file-utils >= %{desktop_file_utils_version}
 BuildRequires: libtool automake autoconf
 BuildRequires: libattr-devel
 BuildRequires: gettext
+BuildRequires: git
 BuildRequires: libdmx-devel
 BuildRequires: audit-libs-devel >= %{libauditver}
 BuildRequires: autoconf automake libtool
 BuildRequires: intltool
 %ifnarch s390 s390x ppc ppc64
 BuildRequires: xorg-x11-server-Xorg
+BuildRequires: pkgconfig(xorg-server)
 %endif
 BuildRequires: nss-devel >= %{nss_version}
 BuildRequires: pkgconfig(accountsservice) >= 0.6.3
@@ -85,7 +92,7 @@ Requires: dconf
 # since we use it, and pam spams the log if the module is missing
 Requires: gnome-keyring-pam
 Requires: gnome-session
-Requires: gnome-settings-daemon >= 2.21.92
+Requires: gnome-settings-daemon >= 3.27.90
 Requires: gnome-shell
 Requires: iso-codes
 # We need 1.0.4-5 since it lets us use "localhost" in auth cookies
@@ -110,12 +117,17 @@ Obsoletes: gdm-plugin-fingerprint < 1:3.2.1
 Provides: gdm-plugin-fingerprint = %{epoch}:%{version}-%{release}
 
 %description
-GDM provides the graphical login screen, shown shortly after boot up,
-log out, and when user-switching.
+GDM, the GNOME Display Manager, handles authentication-related backend
+functionality for logging in a user and unlocking the user's session after
+it's been locked. GDM also provides functionality for initiating user-switching,
+so more than one user can be logged in at the same time. It handles
+graphical session registration with the system for both local and remote
+sessions (in the latter case, via the XDMCP protocol).  In cases where the
+session doesn't provide it's own display server, GDM can start the display
+server on behalf of the session.
 
 %package devel
 Summary: Development files for gdm
-Group: Development/Libraries
 Requires: %{name}%{?_isa} = %{epoch}:%{version}-%{release}
 Requires: gdm-pam-extensions-devel = %{epoch}:%{version}-%{release}
 
@@ -127,6 +139,8 @@ files needed to build custom greeters.
 Summary: Macros for developing GDM extensions to PAM
 Group: Development/Libraries
 Requires: pam-devel
+Obsoletes: gdm-pam-extensions < 1:3.28.2-5
+Provides: gdm-pam-extensions = %{epoch}:%{version}-%{release}
 
 %description pam-extensions-devel
 The gdm-pam-extensions-devel package contains headers and other
@@ -163,38 +177,31 @@ make %{?_smp_mflags}
 
 
 %install
-mkdir -p $RPM_BUILD_ROOT%{_sysconfdir}/gdm/Init
-mkdir -p $RPM_BUILD_ROOT%{_sysconfdir}/gdm/PreSession
-mkdir -p $RPM_BUILD_ROOT%{_sysconfdir}/gdm/PostSession
+mkdir -p %{buildroot}%{_sysconfdir}/gdm/Init
+mkdir -p %{buildroot}%{_sysconfdir}/gdm/PreSession
+mkdir -p %{buildroot}%{_sysconfdir}/gdm/PostSession
 
-make install DESTDIR=$RPM_BUILD_ROOT
+make install DESTDIR=%{buildroot}
 
-rm -f $RPM_BUILD_ROOT%{_sysconfdir}/pam.d/gdm
+rm -f %{buildroot}%{_sysconfdir}/pam.d/gdm
 
 # add logo to shell greeter
-cp %{SOURCE1} $RPM_BUILD_ROOT%{_datadir}/glib-2.0/schemas
-
-mkdir -p $RPM_BUILD_ROOT%{_sysconfdir}/dconf/db/gdm.d/locks
+cp -a %{SOURCE1} %{buildroot}%{_datadir}/glib-2.0/schemas
 
 # docs go elsewhere
-rm -rf $RPM_BUILD_ROOT/%{_prefix}/doc
+rm -rf %{buildroot}/%{_prefix}/doc
 
 # create log dir
-mkdir -p $RPM_BUILD_ROOT/var/log/gdm
+mkdir -p %{buildroot}/var/log/gdm
 
-# remove the gdm Xsession as we're using the xdm one
-rm -f $RPM_BUILD_ROOT%{_sysconfdir}/gdm/Xsession
-(cd $RPM_BUILD_ROOT%{_sysconfdir}/gdm; ln -sf ../X11/xinit/Xsession .)
+(cd %{buildroot}%{_sysconfdir}/gdm; ln -sf ../X11/xinit/Xsession .)
 
-rm -f $RPM_BUILD_ROOT%{_libdir}/gtk-2.0/modules/*.a
-rm -f $RPM_BUILD_ROOT%{_libdir}/gtk-2.0/modules/*.la
+mkdir -p %{buildroot}%{_datadir}/gdm/autostart/LoginWindow
 
-mkdir -p $RPM_BUILD_ROOT%{_datadir}/gdm/autostart/LoginWindow
+mkdir -p %{buildroot}/run/gdm
 
-mkdir -p $RPM_BUILD_ROOT/run/gdm
-
-find $RPM_BUILD_ROOT -name '*.a' -delete
-find $RPM_BUILD_ROOT -name '*.la' -delete
+find %{buildroot} -name '*.a' -delete
+find %{buildroot} -name '*.la' -delete
 
 %find_lang gdm --with-gnome
 
@@ -259,7 +266,6 @@ fi
 %systemd_post gdm.service
 
 %preun
-%gconf_schema_remove gdm-simple-greeter
 %systemd_preun gdm.service
 
 %postun
@@ -283,8 +289,8 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor >&/dev/null || :
 /usr/bin/glib-compile-schemas %{_datadir}/glib-2.0/schemas &> /dev/null || :
 
 %files -f gdm.lang
-%doc AUTHORS COPYING NEWS README
-
+%doc AUTHORS NEWS README
+%license COPYING
 %dir %{_sysconfdir}/gdm
 %config(noreplace) %{_sysconfdir}/gdm/custom.conf
 %config %{_sysconfdir}/gdm/Init/*
@@ -312,8 +318,13 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor >&/dev/null || :
 %{_sbindir}/gdm
 %{_bindir}/gdmflexiserver
 %{_bindir}/gdm-screenshot
+%dir %{_datadir}/dconf
+%dir %{_datadir}/dconf/profile
 %{_datadir}/dconf/profile/gdm
+%dir %{_datadir}/gdm/greeter
+%dir %{_datadir}/gdm/greeter/applications
 %{_datadir}/gdm/greeter/applications/*
+%dir %{_datadir}/gdm/greeter/autostart
 %{_datadir}/gdm/greeter/autostart/*
 %{_datadir}/gdm/greeter-dconf-defaults
 %{_datadir}/gdm/locale.alias
@@ -325,19 +336,19 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor >&/dev/null || :
 %attr(1770, gdm, gdm) %dir %{_localstatedir}/lib/gdm
 %attr(0711, root, gdm) %dir /run/gdm
 %attr(1755, root, gdm) %dir %{_localstatedir}/cache/gdm
-%dir %{_sysconfdir}/dconf/db/gdm.d/locks
-%dir %{_sysconfdir}/dconf/db/gdm.d
 %{_datadir}/icons/hicolor/*/*/*.png
 %config %{_sysconfdir}/pam.d/gdm-pin
 %config %{_sysconfdir}/pam.d/gdm-smartcard
 %config %{_sysconfdir}/pam.d/gdm-fingerprint
 %{_sysconfdir}/pam.d/gdm-launch-environment
+%{_udevrulesdir}/61-gdm.rules
 %{_unitdir}/gdm.service
 
 %files devel
 %dir %{_includedir}/gdm
 %{_includedir}/gdm/*.h
 %exclude %{_includedir}/gdm/gdm-pam-extensions.h
+%dir %{_datadir}/gir-1.0
 %{_datadir}/gir-1.0/Gdm-1.0.gir
 %{_libdir}/pkgconfig/gdm.pc
 
@@ -346,6 +357,43 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor >&/dev/null || :
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
+* Mon Sep 24 2018 Ray Strode <rstrode@redhat.com> - 3.28.2-9
+- fast user switching fix
+  Related: #1597339
+
+* Tue Sep 04 2018 Ray Strode <rstrode@redhat.com> - 3.28.2-8
+- Clear utmp entries properly
+  Resolves: #1600079
+
+* Mon Jul 30 2018 Ray Strode <rstrode@redhat.com> - 3.28.2-7
+- Another crack at the blank login screen problem
+  Resolves: #1489977
+
+* Mon Jul 16 2018 Ray Strode <rstrode@redhat.com> - 3.28.2-6
+- add gdm-pam-extension provides to fix upgrades
+  Resolves: #1601598
+
+* Tue Jun 26 2018 Ray Strode <rstrode@redhat.com> - 3.28.2-5
+- Fix double free
+  Related: #1489977
+  Resolves: 1594814
+
+* Fri Jun 22 2018 Ray Strode <rstrode@redhat.com> - 3.28.2-4
+- Fix blank login screen problem
+  Resolves: #1489977
+
+* Wed Jun 20 2018 Ray Strode <rstrode@redhat.com> - 3.28.2-3
+- Make udev script more friendly to RHEL 7 udev
+  Resolves: #1593356
+
+* Tue May 29 2018 Ray Strode <rstrode@redhat.com> - 1:3.28.2-2
+- Drop reference to gconf
+  Resolves: #1542702
+
+* Thu May 17 2018 Kalev Lember <klember@redhat.com> - 1:3.28.2-1
+- Update to 3.28.2
+- Resolves: #1567200
+
 * Wed Feb 14 2018 Ray Strode <rstrode@redhat.com> - 3.26.2.1-5
 - Fix bullet in session list
   Resolves: #1527145
