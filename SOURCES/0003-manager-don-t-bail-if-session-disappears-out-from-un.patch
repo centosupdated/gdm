@@ -1,7 +1,7 @@
 From 64779fcad9efa9fdb4b1a8963e2386cf763e53d8 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Fri, 22 Jun 2018 15:26:03 -0400
-Subject: [PATCH 3/6] manager: don't bail if session disappears out from under
+Subject: [PATCH 3/7] manager: don't bail if session disappears out from under
  us
 
 It's entirely possible for a session returned by

@@ -1,7 +1,7 @@
 From 82006d15b70842d2b1ad7d47d9490e315436cb5f Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Fri, 22 Jun 2018 14:44:11 -0400
-Subject: [PATCH 1/6] manager: plug leak in maybe_activate_other_session
+Subject: [PATCH 1/7] manager: plug leak in maybe_activate_other_session
 
 The function asks logind what the currently active session is on the
 given seat.  It then leaks the response.

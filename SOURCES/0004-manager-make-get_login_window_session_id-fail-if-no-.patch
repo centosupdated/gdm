@@ -1,7 +1,7 @@
 From 65c3fc674ee4ec0f5139973aa53114db2f1fcf45 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Tue, 17 Jul 2018 15:40:25 -0400
-Subject: [PATCH 4/6] manager: make get_login_window_session_id fail if no
+Subject: [PATCH 4/7] manager: make get_login_window_session_id fail if no
  login screen
 
 Right now we oddly succeed from get_login_window_session_id

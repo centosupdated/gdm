@@ -1,7 +1,7 @@
 From 91eee14bcd2447d78ad00e3de9d4380e423cb897 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Mon, 24 Sep 2018 10:53:53 -0400
-Subject: [PATCH 6/6] daemon: ensure is-initial bit is transferred to new login
+Subject: [PATCH 6/7] daemon: ensure is-initial bit is transferred to new login
  screen at logout
 
 At the moment, when a user logs out we call sync_seats to restart the
