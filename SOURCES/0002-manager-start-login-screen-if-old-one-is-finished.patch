@@ -1,7 +1,7 @@
 From 6b4402fb0bbf17803c2354e92fc448a537d2d506 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Fri, 22 Jun 2018 14:55:39 -0400
-Subject: [PATCH 2/6] manager: start login screen if old one is finished
+Subject: [PATCH 2/7] manager: start login screen if old one is finished
 
 Since commit 22c332ba we try to start a login screen if we end up
 on an empty VT and there isn't one running.

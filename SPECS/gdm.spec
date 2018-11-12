@@ -10,7 +10,7 @@
 Name: gdm
 Epoch: 1
 Version: 3.28.2
-Release: 9%{?dist}
+Release: 10%{?dist}
 Summary: The GNOME Display Manager
 
 License: GPLv2+
@@ -37,6 +37,7 @@ Patch62: 0003-manager-don-t-bail-if-session-disappears-out-from-un.patch
 Patch63: 0004-manager-make-get_login_window_session_id-fail-if-no-.patch
 Patch64: 0005-daemon-try-harder-to-get-to-a-login-screen-at-logout.patch
 Patch65: 0006-daemon-ensure-is-initial-bit-is-transferred-to-new-l.patch
+Patch66: 0007-local-display-factory-try-even-harder-to-get-to-a-lo.patch
 
 Patch70: 0001-daemon-gdm-session-record.c-open-close-the-utmp-data.patch
 
@@ -357,6 +358,10 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor >&/dev/null || :
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
+* Fri Oct 05 2018 Ray Strode <rstrode@redhat.com> - 3.28.2-10
+- another user switching fix
+  Resolves: #1489977
+
 * Mon Sep 24 2018 Ray Strode <rstrode@redhat.com> - 3.28.2-9
 - fast user switching fix
   Related: #1597339
