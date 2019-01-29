@@ -10,7 +10,7 @@
 Name: gdm
 Epoch: 1
 Version: 3.28.2
-Release: 10%{?dist}
+Release: 11%{?dist}
 Summary: The GNOME Display Manager
 
 License: GPLv2+
@@ -47,6 +47,7 @@ Patch92: 0001-gdm.conf-custom.in-strip-out-reference-to-wayland.patch
 Patch93: system-dconf.patch
 Patch94: classic-session.patch
 Patch95: 0001-data-drop-pam_gdm-reintroduce-pam_env-postlogin.patch
+Patch96: 0001-configure-don-t-assume-x-server-defaults-to-local-on.patch
 
 BuildRequires: pam-devel >= 0:%{pam_version}
 BuildRequires: desktop-file-utils >= %{desktop_file_utils_version}
@@ -358,6 +359,10 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor >&/dev/null || :
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
+* Mon Dec 03 2018 Ray Strode <rstrode@redhat.com> - 3.28.2-11
+- Don't assume X server defaults to local only
+  Resolves: #1647621
+
 * Fri Oct 05 2018 Ray Strode <rstrode@redhat.com> - 3.28.2-10
 - another user switching fix
   Resolves: #1489977
