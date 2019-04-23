@@ -10,7 +10,7 @@
 Name: gdm
 Epoch: 1
 Version: 3.28.2
-Release: 12%{?dist}
+Release: 12%{?dist}.1
 Summary: The GNOME Display Manager
 
 License: GPLv2+
@@ -361,6 +361,10 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor >&/dev/null || :
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
+* Thu Mar 28 2019 Ray Strode <rstrode@redhat.com> - 3.28.2-12.1
+- Fix unlock on XDMCP sessions
+  Resolves: #1693967
+
 * Thu Dec 20 2018 Ray Strode <rstrode@redhat.com> 3.28.2-12
 - Allow multiple simultaneous XDMCP logins for a user if
   xdmcp/AllowMultipleSessionsPerUser=true
