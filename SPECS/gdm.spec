@@ -10,7 +10,7 @@
 Name: gdm
 Epoch: 1
 Version: 3.28.2
-Release: 12%{?dist}.2
+Release: 16%{?dist}
 Summary: The GNOME Display Manager
 
 License: GPLv2+
@@ -23,6 +23,8 @@ Patch0: 0001-Honor-initial-setup-being-disabled-by-distro-install.patch
 
 Patch10001: 0001-Revert-session-forward-is-initial-from-display-to-wo.patch
 Patch20001: 0001-worker-add-compat-patch-to-make-new-worker-work-with.patch
+
+Patch30001: 0001-libgdm-fix-pointer-boolean-task-confusion.patch
 
 # breaks upgrades
 Patch40001: 0001-Revert-data-Add-gnome-login.session.patch
@@ -112,7 +114,7 @@ Requires: system-logos
 Requires: xorg-x11-server-utils
 Requires: xorg-x11-xinit
 
-Conflicts: xorg-x11-server-Xorg < 1.20.1-5.4
+Conflicts: xorg-x11-server-Xorg < 1.20.4-6
 
 Obsoletes: gdm-libs < 1:3.12.0-3
 Provides: gdm-libs%{?_isa} = %{epoch}:%{version}-%{release}
@@ -207,6 +209,8 @@ mkdir -p %{buildroot}/var/log/gdm
 mkdir -p %{buildroot}%{_datadir}/gdm/autostart/LoginWindow
 
 mkdir -p %{buildroot}/run/gdm
+
+mkdir -p %{buildroot}%{_sysconfdir}/dconf/db/gdm.d/locks
 
 find %{buildroot} -name '*.a' -delete
 find %{buildroot} -name '*.la' -delete
@@ -344,6 +348,8 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor >&/dev/null || :
 %attr(1770, gdm, gdm) %dir %{_localstatedir}/lib/gdm
 %attr(0711, root, gdm) %dir /run/gdm
 %attr(1755, root, gdm) %dir %{_localstatedir}/cache/gdm
+%dir %{_sysconfdir}/dconf/db/gdm.d/locks
+%dir %{_sysconfdir}/dconf/db/gdm.d
 %{_datadir}/icons/hicolor/*/*/*.png
 %config %{_sysconfdir}/pam.d/gdm-pin
 %config %{_sysconfdir}/pam.d/gdm-smartcard
@@ -365,18 +371,28 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor >&/dev/null || :
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
-* Wed Jun 12 2019 Ray Strode <rstrode@redhat.com> - 3.28.2-12.2
+* Wed May 22 2019 Ray Strode <rstrode@redhat.com> - 3.28.2-16
 - Don't bring up login screen if background session gets killed
-  Related: #1719361
+  Related: #1680120
 
-* Thu Mar 28 2019 Ray Strode <rstrode@redhat.com> - 3.28.2-12.1
+* Wed Apr 03 2019 Ray Strode <rstrode@redhat.com> - 3.28.2-15
+- sync AllowMultipleSessionsPerUser patch from 7.6 branch
+  Resolves: #1664353
+- Create dconf dirs by default
+  Resolves: #1664284
+
+* Thu Mar 28 2019 Ray Strode <rstrode@redhat.com> - 3.28.2-14
 - Fix unlock on XDMCP sessions
-  Resolves: #1693967
+  Resolves: #1693060
 
-* Thu Dec 20 2018 Ray Strode <rstrode@redhat.com> 3.28.2-12
-- Allow multiple simultaneous XDMCP logins for a user if
-  xdmcp/AllowMultipleSessionsPerUser=true
-  Resolves: #1679914
+* Fri Mar 01 2019 Ray Strode <rstrode@redhat.com> - 3.28.2-13
+- Fix login on s390
+  Resolves: #1680060
+
+* Thu Feb 21 2019 Ray Strode <rstrode@redhat.com> - 3.28.2-12
+- Add option to allow the same user to log in via XDMCP more
+  than once.
+  Resolves: #1664353
 
 * Mon Dec 03 2018 Ray Strode <rstrode@redhat.com> - 3.28.2-11
 - Don't assume X server defaults to local only
