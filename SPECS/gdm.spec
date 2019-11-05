@@ -10,7 +10,7 @@
 Name: gdm
 Epoch: 1
 Version: 3.28.3
-Release: 20%{?dist}
+Release: 22%{?dist}
 Summary: The GNOME Display Manager
 
 License: GPLv2+
@@ -38,7 +38,12 @@ Patch82: 0002-session-support-new-accountsservice-Session-and-Sess.patch
 Patch83: 0003-daemon-save-os-release-in-accountsservice.patch
 Patch84: 0004-daemon-handle-upgrades-from-RHEL-7.patch
 
-Patch99: system-dconf.patch
+Patch91: 0001-session-worker-expose-worker-state-enum-to-type-syst.patch
+Patch92: 0002-session-worker-kill-user-sessions-when-stop-gdm-serv.patch
+Patch93: 0003-session-worker-uninitialize-pam-if-worker-is-killed.patch
+Patch94: 0004-data-reap-gdm-sessions-on-shutdown.patch
+
+Patch9999: system-dconf.patch
 
 BuildRequires: pam-devel >= 0:%{pam_version}
 BuildRequires: desktop-file-utils >= %{desktop_file_utils_version}
@@ -192,6 +197,8 @@ mkdir -p %{buildroot}%{_datadir}/gdm/autostart/LoginWindow
 
 mkdir -p %{buildroot}/run/gdm
 
+rm -f %{buildroot}%{_bindir}/gdm-screenshot
+
 find %{buildroot} -name '*.a' -delete
 find %{buildroot} -name '*.la' -delete
 
@@ -293,7 +300,6 @@ fi
 %{_libexecdir}/gdm-x-session
 %{_sbindir}/gdm
 %{_bindir}/gdmflexiserver
-%{_bindir}/gdm-screenshot
 %dir %{_datadir}/dconf
 %dir %{_datadir}/dconf/profile
 %{_datadir}/dconf/profile/gdm
@@ -337,6 +343,15 @@ fi
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
+* Mon Jun 24 2019 Ray Strode <rstrode@redhat.com> - 3.28.3-22
+- Ensure user session is killed with its worker and that all
+  user sessions are cleaned up on shutdown
+  Resolves: #1690714
+
+* Mon Jun 17 2019 Ray Strode <rstrode@redhat.com> - 3.28.3-21
+- Drop gdm-screenshot
+  Resolves: #1680164
+
 * Mon Feb 11 2019 Ray Strode <rstrode@redhat.com> - 3.28.3-20
 - Disable wayland on hybrid gpu machines, and server machines
   again
