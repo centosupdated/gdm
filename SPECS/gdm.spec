@@ -10,35 +10,53 @@
 Name: gdm
 Epoch: 1
 Version: 3.28.3
-Release: 20%{?dist}
+Release: 28%{?dist}
 Summary: The GNOME Display Manager
 
 License: GPLv2+
 URL: https://wiki.gnome.org/Projects/GDM
 Source0: http://download.gnome.org/sources/gdm/3.28/gdm-%{version}.tar.xz
 Source1: org.gnome.login-screen.gschema.override
-Patch0: 0001-Honor-initial-setup-being-disabled-by-distro-install.patch
+Patch00001: 0001-Honor-initial-setup-being-disabled-by-distro-install.patch
 
-Patch11: 0001-utils-add-new-gdm-disable-wayland-binary.patch
+Patch10001: 0001-utils-add-new-gdm-disable-wayland-binary.patch
 
-Patch31: 0001-display-access-file-drop-unused-function.patch
+Patch20001: 0001-display-access-file-drop-unused-function.patch
 
-Patch41: 0001-data-disable-wayland-for-proprietary-nvidia-machines.patch
-Patch42: 0001-data-disable-wayland-for-legacy-QXL-VMs.patch
-Patch43: 0001-data-disable-wayland-on-server-chips-and-dual-gpu-se.patch
+Patch30001: 0001-data-disable-wayland-for-proprietary-nvidia-machines.patch
+Patch30002: 0001-data-disable-wayland-on-server-chips-and-dual-gpu-se.patch
+Patch30003: 0001-data-enable-wayland-on-cirrus.patch
+Patch30004: 0001-data-only-disable-wayland-on-passthrough-virt-setups.patch
 
-Patch51: 0001-local-display-factory-pause-for-a-few-seconds-before.patch
+Patch40001: 0001-local-display-factory-pause-for-a-few-seconds-before.patch
 
-Patch61: 0001-manager-ensure-is-initial-is-transfered-to-autologin.patch
+Patch50001: 0001-manager-ensure-is-initial-is-transfered-to-autologin.patch
 
-Patch71: 0001-session-ensure-login-screen-over-XDMCP-connects-to-i.patch
+Patch60001: 0001-session-ensure-login-screen-over-XDMCP-connects-to-i.patch
 
-Patch81: 0001-worker-don-t-load-user-settings-for-program-sessions.patch
-Patch82: 0002-session-support-new-accountsservice-Session-and-Sess.patch
-Patch83: 0003-daemon-save-os-release-in-accountsservice.patch
-Patch84: 0004-daemon-handle-upgrades-from-RHEL-7.patch
+Patch70001: 0001-worker-don-t-load-user-settings-for-program-sessions.patch
+Patch70002: 0002-session-support-new-accountsservice-Session-and-Sess.patch
+Patch70003: 0003-daemon-save-os-release-in-accountsservice.patch
+Patch70004: 0004-daemon-handle-upgrades-from-RHEL-7.patch
 
-Patch99: system-dconf.patch
+Patch80001: 0001-session-worker-expose-worker-state-enum-to-type-syst.patch
+Patch80002: 0002-session-worker-kill-user-sessions-when-stop-gdm-serv.patch
+Patch80003: 0003-session-worker-uninitialize-pam-if-worker-is-killed.patch
+Patch80004: 0004-data-reap-gdm-sessions-on-shutdown.patch
+
+# CVE-2019-3825
+Patch90001: 0001-manager-don-t-kill-timed-login-session-immediately-a.patch
+Patch90002: 0002-manager-session-Add-some-debugging-around-starting-r.patch
+Patch90003: 0003-session-Don-t-allow-greeter-operations-on-an-running.patch
+Patch90004: 0004-GdmManager-Don-t-perform-timed-login-if-session-gets.patch
+
+Patch100001: 0001-manager-allow-multiple-xdmcp-logins-for-the-same-use.patch
+
+Patch110001: 0001-display-ask-accountservice-if-there-are-users-rather.patch
+
+Patch120001: 0001-daemon-fix-wayland-detection-when-deciding-to-bypass.patch
+
+Patch999999: system-dconf.patch
 
 BuildRequires: pam-devel >= 0:%{pam_version}
 BuildRequires: desktop-file-utils >= %{desktop_file_utils_version}
@@ -192,6 +210,8 @@ mkdir -p %{buildroot}%{_datadir}/gdm/autostart/LoginWindow
 
 mkdir -p %{buildroot}/run/gdm
 
+rm -f %{buildroot}%{_bindir}/gdm-screenshot
+
 find %{buildroot} -name '*.a' -delete
 find %{buildroot} -name '*.la' -delete
 
@@ -293,7 +313,6 @@ fi
 %{_libexecdir}/gdm-x-session
 %{_sbindir}/gdm
 %{_bindir}/gdmflexiserver
-%{_bindir}/gdm-screenshot
 %dir %{_datadir}/dconf
 %dir %{_datadir}/dconf/profile
 %{_datadir}/dconf/profile/gdm
@@ -337,6 +356,43 @@ fi
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
+* Sun Dec 15 2019 Ray Strode <rstrode@redhat.com> - 3.28.3-28
+- Correct wayland session detection logic when deciding
+  whether or not to run Xsession script
+  Resolves: #1728330
+
+* Sun Dec 15 2019 Ray Strode <rstrode@redhat.com> - 3.28.3-27
+- Don't run initial-setup for machines enrolled in IPA setup.
+  Resolves: #1750516
+
+* Fri Dec 13 2019 Ray Strode <rstrode@redhat.com> - 3.28.3-26
+- Forward port RHEL 7 patch to allow multiple logins for the
+  same user with XDMCP connections.
+  Resolves: #1710882
+
+* Thu Dec 12 2019 Ray Strode <rstrode@redhat.com> - 3.28.3-25
+- Reenable wayland on hybrid setups (except virt pass through)
+  Resolves: #1749960
+- Reenable wayland on qxl
+  Resolves: #1744452
+
+* Fri Dec 06 2019 Ray Strode <rstrode@redhat.com> - 3.28.3-24
+- Reenable wayland on cirrus
+  Resolves: #1744527
+
+* Thu Nov 21 2019 Ray Strode <rstrode@redhat.com> - 3.28.3-23
+- Correct timedlogin based screenlock bypass
+  Resolves: #1672829
+
+* Mon Jun 24 2019 Ray Strode <rstrode@redhat.com> - 3.28.3-22
+- Ensure user session is killed with its worker and that all
+  user sessions are cleaned up on shutdown
+  Resolves: #1690714
+
+* Mon Jun 17 2019 Ray Strode <rstrode@redhat.com> - 3.28.3-21
+- Drop gdm-screenshot
+  Resolves: #1680164
+
 * Mon Feb 11 2019 Ray Strode <rstrode@redhat.com> - 3.28.3-20
 - Disable wayland on hybrid gpu machines, and server machines
   again
