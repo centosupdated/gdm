@@ -10,7 +10,7 @@
 Name: gdm
 Epoch: 1
 Version: 3.28.2
-Release: 16%{?dist}
+Release: 22%{?dist}
 Summary: The GNOME Display Manager
 
 License: GPLv2+
@@ -47,6 +47,14 @@ Patch90001: 0001-manager-allow-multiple-xdmcp-logins-for-the-same-use.patch
 
 Patch100001: 0001-local-display-factory-don-t-spawn-login-screen-if-ba.patch
 
+Patch110001: 0001-session-worker-expose-worker-state-enum-to-type-syst.patch
+Patch110002: 0002-session-worker-kill-user-sessions-when-stopping-gdm-.patch
+Patch110003: 0003-session-worker-uninitialize-pam-if-worker-is-killed.patch
+Patch110004: 0004-gdm-session-worker-Drop-login_vt-assuming-it-is-GDM_.patch
+Patch110005: 0005-display-factory-avoid-removing-a-display-from-store-.patch
+Patch110006: 0006-manager-ensure-factories-are-stopped-at-shutdown.patch
+Patch110007: 0007-daemon-run-PostSession-script-from-mnager-not-worker.patch
+
 Patch900000: audit-4.patch
 Patch900001: clear-screen.patch
 Patch900002: 0001-gdm.conf-custom.in-strip-out-reference-to-wayland.patch
@@ -54,6 +62,8 @@ Patch900003: system-dconf.patch
 Patch900004: classic-session.patch
 Patch900005: 0001-data-drop-pam_gdm-reintroduce-pam_env-postlogin.patch
 Patch900006: 0001-configure-don-t-assume-x-server-defaults-to-local-on.patch
+
+Patch990000: 0001-utils-add-new-gdm-disable-wayland-binary.patch
 
 BuildRequires: pam-devel >= 0:%{pam_version}
 BuildRequires: desktop-file-utils >= %{desktop_file_utils_version}
@@ -322,6 +332,7 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor >&/dev/null || :
 %{_datadir}/pixmaps/*.png
 %{_datadir}/glib-2.0/schemas/org.gnome.login-screen.gschema.xml
 %{_datadir}/glib-2.0/schemas/org.gnome.login-screen.gschema.override
+%{_libexecdir}/gdm-disable-wayland
 %{_libexecdir}/gdm-host-chooser
 %{_libexecdir}/gdm-session-worker
 %{_libexecdir}/gdm-simple-chooser
@@ -371,6 +382,19 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor >&/dev/null || :
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
+* Tue Oct 29 2019 Ray Strode <rstrode@redhat.com> - 3.28.2-22
+- Fix PostSession on reboot too
+- Fix spew in log on shutdown
+  Related: #1547158
+
+* Tue Sep 17 2019 Jonas Ådahl <jadahl@redhat.com> - 3.28.2-18
+- Include gdm-disable-wayland binary
+  Resolves: #1749325
+
+* Thu Aug 29 2019 Ray Strode <rstrode@redhat.com> - 3.28.2-17
+- Fix PostSession
+  Resolves: #1547158
+
 * Wed May 22 2019 Ray Strode <rstrode@redhat.com> - 3.28.2-16
 - Don't bring up login screen if background session gets killed
   Related: #1680120
