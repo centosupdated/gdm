@@ -1,4 +1,4 @@
-From 21be64e1ba86bd57a4257a7526c9b4ee430bfdaa Mon Sep 17 00:00:00 2001
+From 13a617e15cca421962be888b5607a9900bbfef51 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Mon, 11 Feb 2019 18:14:07 -0500
 Subject: [PATCH] data: disable wayland on server chips and dual gpu setups
@@ -12,10 +12,10 @@ This commit forces Xorg for those cases.
  1 file changed, 18 insertions(+)
 
 diff --git a/data/61-gdm.rules.in b/data/61-gdm.rules.in
-index ec19aa447..1c308d511 100644
+index 26cf9cf51..e3631740d 100644
 --- a/data/61-gdm.rules.in
 +++ b/data/61-gdm.rules.in
-@@ -1,8 +1,26 @@
+@@ -1,5 +1,23 @@
  # disable Wayland on Cirrus chipsets
  ATTR{vendor}=="0x1013", ATTR{device}=="0x00b8", ATTR{subsystem_vendor}=="0x1af4", ATTR{subsystem_device}=="0x1100", RUN+="@libexecdir@/gdm-disable-wayland"
  
@@ -33,9 +33,6 @@ index ec19aa447..1c308d511 100644
 +ATTR{vendor}=="0x1a03", ATTR{device}=="0x2010", RUN+="@libexecdir@/gdm-disable-wayland"
 +ATTR{vendor}=="0x1a03", ATTR{device}=="0x2000", RUN+="@libexecdir@/gdm-disable-wayland"
 +
- # disable Wayland on legacy QXL virtual machines
- ATTR{vendor}=="0x1b36", ATTR{device}=="0x0100", RUN+="@libexecdir@/gdm-disable-wayland"
- 
  # disable Wayland when using the proprietary nvidia driver
  DRIVER=="nvidia", RUN+="@libexecdir@/gdm-disable-wayland"
 +
@@ -43,5 +40,5 @@ index ec19aa447..1c308d511 100644
 +SUBSYSTEM=="drm", KERNEL=="card[1-9]*", RUN+="@libexecdir@/gdm-disable-wayland"
 +
 -- 
-2.18.1
+2.21.0
 
