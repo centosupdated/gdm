@@ -1,4 +1,4 @@
-From 14656db42a6b4d4d48cf74127f3187dfe85607ec Mon Sep 17 00:00:00 2001
+From 12e58deaa909c5d87bcb56ad6c47e33f5740722b Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Mon, 21 May 2018 15:03:29 +0000
 Subject: [PATCH] utils: add new gdm-disable-wayland binary
@@ -14,7 +14,6 @@ A future commit will change the udev rule to use the binary.
 
 https://bugzilla.gnome.org/show_bug.cgi?id=796315
 
-
 (cherry picked from commit 2dc57da31781dedfe374ce353b0f5fd6aa9da56f)
 ---
  utils/Makefile.am           | 14 ++++++++++
@@ -23,10 +22,19 @@ https://bugzilla.gnome.org/show_bug.cgi?id=796315
  create mode 100644 utils/gdm-disable-wayland.c
 
 diff --git a/utils/Makefile.am b/utils/Makefile.am
-index ae3cc01f..babe890b 100644
+index ae3cc01fb..babe890b9 100644
 --- a/utils/Makefile.am
 +++ b/utils/Makefile.am
-@@ -10,6 +10,8 @@ AM_CPPFLAGS = \
+@@ -1,56 +1,70 @@
+ NULL =
+ 
+ AM_CPPFLAGS = \
+ 	-I$(srcdir)					\
+ 	-I$(builddir)					\
+ 	-I$(top_srcdir)					\
+ 	-I$(top_builddir)				\
+ 	-I$(top_srcdir)/common				\
+ 	-I$(top_builddir)/common			\
  	-DDATADIR=\"$(datadir)\"			\
  	-DGDMCONFDIR=\"$(gdmconfdir)\"			\
  	-DLOCALSTATEDIR=\""$(localstatedir)"\" 		\
@@ -35,7 +43,21 @@ index ae3cc01f..babe890b 100644
  	-DGDM_SCREENSHOT_DIR=\""$(GDM_SCREENSHOT_DIR)"\"\
  	-DGNOMELOCALEDIR=\""$(datadir)/locale"\" 	\
  	$(UTILS_CFLAGS)					\
-@@ -31,6 +33,10 @@ bin_PROGRAMS = \
+ 	$(CANBERRA_GTK_CFLAGS)				\
+ 	$(GTK_CFLAGS)					\
+ 	$(XLIB_CFLAGS)					\
+ 	$(SYSTEMD_CFLAGS)				\
+ 	$(COMMON_CFLAGS)				\
+ 	$(NULL)
+ 
+ edit = sed \
+ 	-e 's|@sbindir[@]|$(sbindir)|g' \
+ 	-e 's|@sysconfdir[@]|$(sysconfdir)|g' \
+ 	-e 's|@localstatedir[@]|$(localstatedir)|g' \
+ 	-e 's|@GDM_PID_FILE[@]|$(GDM_PID_FILE)|g'
+ 
+ bin_PROGRAMS = \
+ 	gdmflexiserver		\
  	gdm-screenshot		\
  	$(NULL)
  
@@ -46,7 +68,18 @@ index ae3cc01f..babe890b 100644
  gdmflexiserver_LDADD =		\
  	$(top_builddir)/common/libgdmcommon.la	\
  	$(GTK_LIBS)		\
-@@ -49,6 +55,14 @@ gdm_screenshot_LDADD =		\
+ 	$(COMMON_LIBS)		\
+ 	$(SYSTEMD_LIBS)         \
+ 	$(NULL)
+ 
+ gdm_screenshot_SOURCES =	\
+ 	gdm-screenshot.c	\
+ 	$(NULL)
+ 
+ gdm_screenshot_LDADD =		\
+ 	$(GTK_LIBS)		\
+ 	$(CANBERRA_GTK_LIBS)	\
+ 	$(XLIB_LIBS)		\
  	$(COMMON_LIBS)		\
  	$(NULL)
  
@@ -61,9 +94,11 @@ index ae3cc01f..babe890b 100644
  CLEANFILES = 			\
  	$(NULL)
  
+ DISTCLEANFILES = 		\
+ 	$(NULL)
 diff --git a/utils/gdm-disable-wayland.c b/utils/gdm-disable-wayland.c
 new file mode 100644
-index 00000000..be61c4d8
+index 000000000..be61c4d8f
 --- /dev/null
 +++ b/utils/gdm-disable-wayland.c
 @@ -0,0 +1,53 @@
