@@ -10,7 +10,7 @@
 Name: gdm
 Epoch: 1
 Version: 3.28.3
-Release: 28%{?dist}
+Release: 29%{?dist}
 Summary: The GNOME Display Manager
 
 License: GPLv2+
@@ -51,6 +51,7 @@ Patch90003: 0003-session-Don-t-allow-greeter-operations-on-an-running.patch
 Patch90004: 0004-GdmManager-Don-t-perform-timed-login-if-session-gets.patch
 
 Patch100001: 0001-manager-allow-multiple-xdmcp-logins-for-the-same-use.patch
+Patch100002: 0002-gdm-x-session-run-session-bus-on-non-seat0-seats.patch
 
 Patch110001: 0001-display-ask-accountservice-if-there-are-users-rather.patch
 
@@ -356,6 +357,10 @@ fi
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
+* Wed Feb 05 2020 Ray Strode <rstrode@redhat.com> - 3.28.3-29
+- Make GNOME work slightly better in the multiple logins case.
+  Related: #1710882
+
 * Sun Dec 15 2019 Ray Strode <rstrode@redhat.com> - 3.28.3-28
 - Correct wayland session detection logic when deciding
   whether or not to run Xsession script

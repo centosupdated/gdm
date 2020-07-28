@@ -1,7 +1,7 @@
-From 53950976344f38a96a17c1bbb3c093f67b49c493 Mon Sep 17 00:00:00 2001
+From bb58b5762272840a414f2bfe3ab59d733099a06c Mon Sep 17 00:00:00 2001
 From: rpm-build <rpm-build>
 Date: Thu, 20 Dec 2018 14:51:38 -0500
-Subject: [PATCH] manager: allow multiple xdmcp logins for the same user
+Subject: [PATCH 1/2] manager: allow multiple xdmcp logins for the same user
 
 ---
  common/gdm-settings-keys.h |  1 +
@@ -339,5 +339,5 @@ index 8ad203101..003f92c63 100644
    </schemalist>
  </gdmschemafile>
 -- 
-2.21.0
+2.21.1
 
