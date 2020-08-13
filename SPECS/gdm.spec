@@ -10,7 +10,7 @@
 Name: gdm
 Epoch: 1
 Version: 3.28.3
-Release: 31%{?dist}
+Release: 32%{?dist}
 Summary: The GNOME Display Manager
 
 License: GPLv2+
@@ -356,6 +356,8 @@ fi
 %dir %{_sysconfdir}/gdm/PreSession
 %dir %{_sysconfdir}/gdm/PostSession
 %dir %{_sysconfdir}/gdm/PostLogin
+%dir %{_sysconfdir}/dconf/db/gdm.d
+%dir %{_sysconfdir}/dconf/db/gdm.d/locks
 %{_datadir}/pixmaps/*.png
 %{_datadir}/glib-2.0/schemas/org.gnome.login-screen.gschema.xml
 %{_datadir}/glib-2.0/schemas/org.gnome.login-screen.gschema.override
@@ -410,6 +412,10 @@ fi
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
+* Tue Aug 11 2020 Ray Strode <rstrode@redhat.com> - 3.28.3-32
+- Add dconf db to file manifest
+  Related: #1833158
+
 * Thu Jul 23 2020 Ray Strode <rstrode@redhat.com> - 3.28.3-31
 - add back gdm system db to dconf profile
   Resolves: #1833158
