@@ -1,7 +1,7 @@
-From 9ceb85f41a46165c46c82cf6947191fad864ec5b Mon Sep 17 00:00:00 2001
+From 454a3daad5148a8ef30cb298af82aa0713e73af7 Mon Sep 17 00:00:00 2001
 From: Lubomir Rintel <lkundrak@v3.sk>
 Date: Mon, 18 Jun 2018 12:33:51 +0200
-Subject: [PATCH 06/48] manager: gracefully handle the case of no session for
+Subject: [PATCH 06/51] manager: gracefully handle the case of no session for
  login window
 
 get_login_window_session_id() will return TRUE with session_id=NULL when
@@ -85,5 +85,5 @@ index 71f55ec65..7a5554e9d 100644
          g_free (seat_id);
  }
 -- 
-2.26.0
+2.27.0
 

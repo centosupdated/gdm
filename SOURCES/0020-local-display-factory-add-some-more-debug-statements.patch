@@ -1,7 +1,7 @@
-From d2cf186fd0f0b860c6dd282cf8630c3a0f4935a6 Mon Sep 17 00:00:00 2001
+From 94207dd5699f1cd2fe7d516c20e1de2b2e2778fb Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Thu, 9 Aug 2018 12:48:25 -0400
-Subject: [PATCH 20/48] local-display-factory: add some more debug statements
+Subject: [PATCH 20/51] local-display-factory: add some more debug statements
 
 This commit just sprinkles in a few more `g_debug`'s for
 log file clarity.
@@ -157,5 +157,5 @@ index c58de9c17..6f3a4c391 100644
                  } else {
                          is_initial = FALSE;
 -- 
-2.26.0
+2.27.0
 

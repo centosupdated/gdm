@@ -1,7 +1,7 @@
-From 1541f84c4e782ba5e403dd5fc4cbb2cede9ca568 Mon Sep 17 00:00:00 2001
+From 417f0aed42959719c40f0f8ec65050dcf2510bd1 Mon Sep 17 00:00:00 2001
 From: Hans de Goede <hdegoede@redhat.com>
 Date: Wed, 16 May 2018 14:10:34 +0100
-Subject: [PATCH 02/48] local-display-factory: Add
+Subject: [PATCH 02/51] local-display-factory: Add
  gdm_local_display_factory_use_wayland() helper
 
 Factor out the code which decides if Xorg or Wayland should be used into
@@ -160,5 +160,5 @@ index 1a9196ee1..b21e3aee0 100644
  on_seat_removed (GDBusConnection *connection,
                   const gchar     *sender_name,
 -- 
-2.26.0
+2.27.0
 

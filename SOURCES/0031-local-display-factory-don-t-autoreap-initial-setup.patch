@@ -1,7 +1,7 @@
-From 9a78b7fe13a425d23ecbf13527daf425663fba8e Mon Sep 17 00:00:00 2001
+From 59b3b809400dfac25410cf99dbc15cb5f66f85a3 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Tue, 25 Sep 2018 14:52:15 -0400
-Subject: [PATCH 31/48] local-display-factory: don't autoreap initial-setup
+Subject: [PATCH 31/51] local-display-factory: don't autoreap initial-setup
 
 We automatically kill the login screen when switching VTs away
 from it, but we should never kill the initial-setup screen in
@@ -96,5 +96,5 @@ index be6b377be..13d56dcff 100644
          g_autofree char *tty_of_active_vt = NULL;
          g_autofree char *login_session_id = NULL;
 -- 
-2.26.0
+2.27.0
 

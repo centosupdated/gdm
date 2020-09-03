@@ -1,7 +1,7 @@
-From 91c47f81635a77e803a1f6ff412bb6e2a2012d37 Mon Sep 17 00:00:00 2001
+From 49383786d96414e7204ea50ca5ea0263be97b581 Mon Sep 17 00:00:00 2001
 From: xiaoguang wang <xwang@suse.com>
 Date: Wed, 20 Feb 2019 09:26:02 +0800
-Subject: [PATCH 40/48] display-store: make foreach ignore callback return
+Subject: [PATCH 40/51] display-store: make foreach ignore callback return
  value
 
 gdm_display_store_foreach is designed to iterate through all
@@ -113,5 +113,5 @@ index fd24334eb..910468cd7 100644
          g_return_val_if_fail (store != NULL, NULL);
          g_return_val_if_fail (predicate != NULL, NULL);
 -- 
-2.26.0
+2.27.0
 

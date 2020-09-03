@@ -1,7 +1,7 @@
-From dbb50dee49fd68ba0983f8889d54191bf8acfe04 Mon Sep 17 00:00:00 2001
+From f1b7d85b46dfc253176d6a043dcce26da3a26dfb Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Mon, 13 Jul 2020 09:23:06 -0400
-Subject: [PATCH 48/48] manager: don't kill initial-setup right away with Xorg
+Subject: [PATCH 48/51] manager: don't kill initial-setup right away with Xorg
  either
 
 The login screen for both Xorg and wayland sessions is now silently
@@ -145,5 +145,5 @@ index cf982870c..b147d73db 100644
  
                  if ((g_strcmp0 (operation->service_name, "gdm-autologin") == 0) &&
 -- 
-2.26.0
+2.27.0
 

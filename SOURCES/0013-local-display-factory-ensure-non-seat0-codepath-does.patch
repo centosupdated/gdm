@@ -1,7 +1,7 @@
-From e9dc7113942146f26745494f6177d49fb9b97efb Mon Sep 17 00:00:00 2001
+From 299a0981f4e9fc02716d64abf5e5e692e2ad2951 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Fri, 3 Aug 2018 16:50:36 -0400
-Subject: [PATCH 13/48] local-display-factory: ensure non-seat0 codepath
+Subject: [PATCH 13/51] local-display-factory: ensure non-seat0 codepath
  doesn't affect seat0
 
 create_display currently bails in some cases if any display is running
@@ -83,5 +83,5 @@ index 0e454c880..7f7735ca1 100644
          g_object_set (display, "is-initial", initial, NULL);
  
 -- 
-2.26.0
+2.27.0
 

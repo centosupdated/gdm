@@ -1,7 +1,7 @@
-From 67f9363b7735654dda753512ac5d204d6349eae6 Mon Sep 17 00:00:00 2001
+From db47f4de3aab9f4cd6b381ecd9341c94add59bf9 Mon Sep 17 00:00:00 2001
 From: Hans de Goede <hdegoede@redhat.com>
 Date: Wed, 16 May 2018 18:36:50 +0100
-Subject: [PATCH 03/48] local-display-factory: Use correct session-type for new
+Subject: [PATCH 03/51] local-display-factory: Use correct session-type for new
  transient displays
 
 Use the new gdm_local_display_factory_use_wayland() helper to correctly
@@ -79,5 +79,5 @@ index b21e3aee0..e52360a56 100644
   out:
          /* ref either held by store or not at all */
 -- 
-2.26.0
+2.27.0
 

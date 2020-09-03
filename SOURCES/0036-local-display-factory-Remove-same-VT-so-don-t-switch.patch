@@ -1,7 +1,7 @@
-From f9021afe364c757e0f2f129987e5ca466f05f1c9 Mon Sep 17 00:00:00 2001
+From f5acee2766c05403235c06da6b1bb68af744da79 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Tue, 25 Sep 2018 14:30:16 -0400
-Subject: [PATCH 36/48] local-display-factory: Remove same VT so don't switch
+Subject: [PATCH 36/51] local-display-factory: Remove same VT so don't switch
  check
 
 We avoid changing to the login screen vt if we're already on it,
@@ -136,5 +136,5 @@ index 8e46dbca2..be7b43cff 100644
  
          if (! gdm_display_manage (display)) {
 -- 
-2.26.0
+2.27.0
 

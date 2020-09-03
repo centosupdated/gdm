@@ -1,7 +1,7 @@
-From e2a85ed5bf731d36575ae6d6ea899599589a12d0 Mon Sep 17 00:00:00 2001
+From 3cf5b4b12d3d39fa858ff593adeecfe711cdddaf Mon Sep 17 00:00:00 2001
 From: Iain Lane <iainl@gnome.org>
 Date: Tue, 7 May 2019 15:35:23 +0100
-Subject: [PATCH 42/48] GdmLocalDisplayFactory: Store VT number, not tty
+Subject: [PATCH 42/51] GdmLocalDisplayFactory: Store VT number, not tty
  identifier
 
 This makes the code a fair bit simpler.
@@ -534,5 +534,5 @@ index 7ed2789da..b4befaa83 100644
          return TRUE;
  
 -- 
-2.26.0
+2.27.0
 

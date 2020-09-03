@@ -1,7 +1,7 @@
-From 1b5a79dfcd083537c8e3d3dfcd26b7b1d19c51ca Mon Sep 17 00:00:00 2001
+From 75b65846ca77bd2d42e25365b4b7242a406330cf Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Tue, 7 Apr 2020 14:37:41 -0400
-Subject: [PATCH 44/48] session-worker: ensure initial vt is never picked for
+Subject: [PATCH 44/51] session-worker: ensure initial vt is never picked for
  !is_initial displays
 
 Normally, a !is_initial display would never "get" tty1, since the system
@@ -156,5 +156,5 @@ index 0bd78cfaf..42c415837 100644
                                                       "XDG_VTNR",
                                                       vt_string);
 -- 
-2.26.0
+2.27.0
 

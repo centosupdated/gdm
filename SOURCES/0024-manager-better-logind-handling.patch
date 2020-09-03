@@ -1,7 +1,7 @@
-From 685cac010ad94534b1b4f73b28768cad92b54703 Mon Sep 17 00:00:00 2001
+From fac23cfa3e8e9fe21563733c0c1b739ddecead8a Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Thu, 30 Aug 2018 14:01:55 -0400
-Subject: [PATCH 24/48] manager: better logind handling
+Subject: [PATCH 24/51] manager: better logind handling
 
 commit 9ee68d5c8 highlights we've incorrectly
 used ENOENT instead of ENXIO when checking for
@@ -134,5 +134,5 @@ index 80f60d24c..367a731cc 100644
                                          gboolean         *out_is_remote)
  {
 -- 
-2.26.0
+2.27.0
 

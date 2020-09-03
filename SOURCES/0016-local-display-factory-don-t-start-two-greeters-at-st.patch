@@ -1,7 +1,7 @@
-From 171ea8c0310a215d278d3532232488987317f4aa Mon Sep 17 00:00:00 2001
+From e5bf6d78ff8f54bbb74e572f05ccbf1c0df24017 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Tue, 7 Aug 2018 13:55:06 -0400
-Subject: [PATCH 16/48] local-display-factory: don't start two greeters at
+Subject: [PATCH 16/51] local-display-factory: don't start two greeters at
  startup
 
 commit c0188a7030 added some complex code for starting
@@ -93,5 +93,5 @@ index 2a2259f2a..9f377ba9a 100644
  
                                  g_debug ("GdmLocalDisplayFactory: VT switched from login window");
 -- 
-2.26.0
+2.27.0
 

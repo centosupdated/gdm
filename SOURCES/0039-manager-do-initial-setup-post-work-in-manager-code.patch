@@ -1,7 +1,7 @@
-From 0f1826708cc233bb9e538c029afa96c85ef62d56 Mon Sep 17 00:00:00 2001
+From c08afca0807d8820030c19a40e7590f72878c788 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Thu, 6 Sep 2018 19:31:50 -0400
-Subject: [PATCH 39/48] manager: do initial-setup post work in manager code
+Subject: [PATCH 39/51] manager: do initial-setup post work in manager code
 
 Right now we do the initial-setup related post work
 when stopping the greeter, but the problem is we delay
@@ -690,5 +690,5 @@ index 0823e8638..cf982870c 100644
  
          start_user_session (operation->manager, operation);
 -- 
-2.26.0
+2.27.0
 

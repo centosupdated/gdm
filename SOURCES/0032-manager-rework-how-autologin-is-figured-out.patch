@@ -1,7 +1,7 @@
-From a539080c470125871aa1774318a0b5aca14ce91d Mon Sep 17 00:00:00 2001
+From 566720ce07db8745c0ae6780ff289292dc0a9b60 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Tue, 25 Sep 2018 10:59:37 -0400
-Subject: [PATCH 32/48] manager: rework how autologin is figured out
+Subject: [PATCH 32/51] manager: rework how autologin is figured out
 
 At the moment we decide whether or not to perform autologin, by
 looking at if the display is the initial VT display and if autologin
@@ -456,5 +456,5 @@ index fb7b1ec4b..228cec6ff 100644
                  g_dbus_interface_skeleton_unexport (G_DBUS_INTERFACE_SKELETON (manager));
          }
 -- 
-2.26.0
+2.27.0
 

@@ -1,7 +1,7 @@
-From d8a5641bf96c7081e2050c76e5381a82535d67b4 Mon Sep 17 00:00:00 2001
+From fe680d77cff9272843cb171c7e590c239f7afe5a Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Thu, 9 Aug 2018 12:32:31 -0400
-Subject: [PATCH 19/48] local-display-factory: don't jump to failed display
+Subject: [PATCH 19/51] local-display-factory: don't jump to failed display
 
 Since commit 5e737a57 `create_display` will jump to any
 already running login screen if it can find one.
@@ -164,5 +164,5 @@ index 9f377ba9a..c58de9c17 100644
          }
  
 -- 
-2.26.0
+2.27.0
 

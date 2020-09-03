@@ -1,7 +1,7 @@
-From 72ca16c8c256e9b5f3fdf81163d5ef90b9c170b2 Mon Sep 17 00:00:00 2001
+From 4a948e4b203fdf5fcd9b5e53dd4a80ef2786c0cd Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Thu, 30 Aug 2018 13:06:54 -0400
-Subject: [PATCH 23/48] common: don't bail if session disappears out from under
+Subject: [PATCH 23/51] common: don't bail if session disappears out from under
  us
 
 It's entirely possible for a session returned by
@@ -129,5 +129,5 @@ index c909aceee..59b8dfc44 100644
          return ret;
  }
 -- 
-2.26.0
+2.27.0
 

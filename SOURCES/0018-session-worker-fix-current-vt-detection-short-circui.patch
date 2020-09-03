@@ -1,7 +1,7 @@
-From a77803467601cebc60ecc1c56105960a1aeb1a50 Mon Sep 17 00:00:00 2001
+From b9e5a2879a410b6a85be6c01c6f49cd7eb24c800 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Fri, 31 Aug 2018 15:20:39 -0400
-Subject: [PATCH 18/48] session-worker: fix current vt detection short-circuit
+Subject: [PATCH 18/51] session-worker: fix current vt detection short-circuit
  logic
 
 commit 8169cd4 attempts to avoid changing VTs if the active VT
@@ -83,5 +83,5 @@ index fd6470bab..391969d96 100644
  
  static void
 -- 
-2.26.0
+2.27.0
 

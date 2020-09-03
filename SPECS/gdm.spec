@@ -10,7 +10,7 @@
 Name: gdm
 Epoch: 1
 Version: 3.28.3
-Release: 32%{?dist}
+Release: 33%{?dist}
 Summary: The GNOME Display Manager
 
 License: GPLv2+
@@ -106,6 +106,9 @@ Patch200045: 0045-local-display-factory-Always-force-login-screen-to-V.patch
 Patch200046: 0046-gdm-x-session-tell-x-server-to-not-vt-switch.patch
 Patch200047: 0047-local-display-factory-kill-X-on-login-just-like-wayl.patch
 Patch200048: 0048-manager-don-t-kill-initial-setup-right-away-with-Xor.patch
+Patch200049: 0049-GdmManager-GdmDisplay-Add-RegisterSession-method.patch
+Patch200050: 0050-Allow-sessions-to-register-with-GDM.patch
+Patch200051: 0051-display-Handle-failure-before-display-registration.patch
 
 Patch900001: 0001-data-add-system-dconf-databases-to-gdm-profile.patch
 
@@ -412,6 +415,10 @@ fi
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
+* Tue Sep 01 2020 Ray Strode <rstrode@redhat.com> - 3.28.3-33
+- Fix problem with Xorg fallback
+  Resolves: #1868260
+
 * Tue Aug 11 2020 Ray Strode <rstrode@redhat.com> - 3.28.3-32
 - Add dconf db to file manifest
   Related: #1833158

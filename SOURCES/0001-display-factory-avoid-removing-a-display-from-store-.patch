@@ -1,7 +1,7 @@
-From 25721ebd70cd8022b0acd95f1c7494ac2ef8b2d8 Mon Sep 17 00:00:00 2001
+From a9422c7b5f4200ad36300bb06134d545bb9d48d2 Mon Sep 17 00:00:00 2001
 From: Lubomir Rintel <lkundrak@v3.sk>
 Date: Tue, 17 Jul 2018 20:20:55 +0000
-Subject: [PATCH 01/48] display-factory: avoid removing a display from store
+Subject: [PATCH 01/51] display-factory: avoid removing a display from store
  while iterating it
 
 ---
@@ -316,7 +316,7 @@ index ab7e12e91..1a9196ee1 100644
                                          /* workaround logind race for now
                                           * bug 1643874
                                           */
-                                         sleep (2);
+                                         g_usleep (2 * G_USEC_PER_SEC);
                                  }
  
  #endif
@@ -429,5 +429,5 @@ index 46a0d9ffa..5b5786c6f 100644
  static GdmDisplay *
  gdm_xdmcp_display_create (GdmXdmcpDisplayFactory *factory,
 -- 
-2.26.0
+2.27.0
 

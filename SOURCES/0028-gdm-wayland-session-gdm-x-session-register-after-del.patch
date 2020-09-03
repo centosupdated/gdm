@@ -1,7 +1,7 @@
-From 00954e2f7a5668e582c7b498f9f1548c7d07ed33 Mon Sep 17 00:00:00 2001
+From 3073c23c673ede5093c1f93fb0775c2cd3203d7f Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Thu, 30 Aug 2018 16:09:02 -0400
-Subject: [PATCH 28/48] gdm-wayland-session,gdm-x-session: register after delay
+Subject: [PATCH 28/51] gdm-wayland-session,gdm-x-session: register after delay
 
 Right now gdm-x-session registers with GDM as soon as the
 X server is started, and gdm-wayland-session registers as
@@ -305,5 +305,5 @@ index 3b2fcef47..412999cf5 100644
          return exit_status;
  }
 -- 
-2.26.0
+2.27.0
 

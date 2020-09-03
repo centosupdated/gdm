@@ -1,7 +1,7 @@
-From 0eada264dbce111730a8859152a7821a9df9c692 Mon Sep 17 00:00:00 2001
+From 3d4199f82136e7046b5b08fc7c583e3fce2d04a2 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Fri, 31 Aug 2018 14:33:58 -0400
-Subject: [PATCH 27/48] manager: start initial setup right away
+Subject: [PATCH 27/51] manager: start initial setup right away
 
 We no longer restart the greeter as soon as it dies, since we
 start the greeter on demand.  This means, we no longer need to
@@ -414,5 +414,5 @@ index c8197a043..fb7b1ec4b 100644
          start_when_ready = GPOINTER_TO_INT (g_object_get_data (G_OBJECT (session), "start-when-ready"));
          if (start_when_ready) {
 -- 
-2.26.0
+2.27.0
 

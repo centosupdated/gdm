@@ -1,7 +1,7 @@
-From c3d61627cfdfc41d89e21e57006f9cadb3917a79 Mon Sep 17 00:00:00 2001
+From 2843a951ef826afd01fa3c7340780b1929db38c7 Mon Sep 17 00:00:00 2001
 From: Hans de Goede <hdegoede@redhat.com>
 Date: Tue, 4 Sep 2018 08:12:34 +0200
-Subject: [PATCH 35/48] local-display-factory: Remove initial VT is in use
+Subject: [PATCH 35/51] local-display-factory: Remove initial VT is in use
  check
 
 The initial VT is in use check in on_vt_changed() is racy, when switching
@@ -106,5 +106,5 @@ index 13d56dcff..8e46dbca2 100644
                                                                               "org.freedesktop.login1.Manager",
                                                                               "SeatRemoved",
 -- 
-2.26.0
+2.27.0
 

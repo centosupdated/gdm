@@ -1,7 +1,7 @@
-From 0c8edb1580637502f9f1a0bae4535942eebee551 Mon Sep 17 00:00:00 2001
+From 59533722f1749d4e71360c5d717a18006c1f64c0 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Tue, 7 Aug 2018 13:55:06 -0400
-Subject: [PATCH 15/48] local-display-factory: add more debug messages to new
+Subject: [PATCH 15/51] local-display-factory: add more debug messages to new
  vt handling code
 
 commit c0188a7030 added some complex code for starting and stopping
@@ -231,5 +231,5 @@ index 4ae656ab3..2a2259f2a 100644
                                                                               on_seat_removed,
                                                                               g_object_ref (factory),
 -- 
-2.26.0
+2.27.0
 

@@ -1,7 +1,7 @@
-From 67c08ab2df5f86626b6e13f3318e41187bde0737 Mon Sep 17 00:00:00 2001
+From 08f5f88ca6fb0edfc94af4c85912484b6048691b Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Thu, 2 Aug 2018 15:06:09 -0400
-Subject: [PATCH 14/48] daemon: kill and restart greeter on demand under
+Subject: [PATCH 14/51] daemon: kill and restart greeter on demand under
  wayland
 
 Right now we leave the greeter alive after the user logs in.
@@ -365,5 +365,5 @@ index 7f7735ca1..4ae656ab3 100644
  }
  
 -- 
-2.26.0
+2.27.0
 

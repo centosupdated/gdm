@@ -1,7 +1,7 @@
-From 7bd3a19ad434754a91887c8b4baaaa23e9b30710 Mon Sep 17 00:00:00 2001
+From d85448e2e523deb1487e7e405a480e1c4e6a5f6f Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Fri, 31 Aug 2018 15:33:00 -0400
-Subject: [PATCH 29/48] local-display-factory: defer killing greeter until new
+Subject: [PATCH 29/51] local-display-factory: defer killing greeter until new
  session registers
 
 At the moment we kill the greeter the second the VT change to the new
@@ -197,7 +197,7 @@ index 127127005..bc6ac6855 100644
                                          /* workaround logind race for now
                                           * bug 1643874
                                           */
-                                         sleep (2);
+                                         g_usleep (2 * G_USEC_PER_SEC);
                                  }
  
  #endif
@@ -395,5 +395,5 @@ index 127127005..bc6ac6855 100644
          if (gdm_local_display_factory_use_wayland ())
                  session_type = "wayland";
 -- 
-2.26.0
+2.27.0
 

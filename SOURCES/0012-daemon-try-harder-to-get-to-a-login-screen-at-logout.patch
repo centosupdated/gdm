@@ -1,7 +1,7 @@
-From 3a3b24a4dc6596bb70be86a68f3a228048472c7c Mon Sep 17 00:00:00 2001
+From 9a3e9cb9a6bbf68ed6eb9f13d143a63af940f3ae Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Mon, 30 Jul 2018 16:21:29 -0400
-Subject: [PATCH 12/48] daemon: try harder to get to a login screen at logout
+Subject: [PATCH 12/51] daemon: try harder to get to a login screen at logout
 
 commit 22c332ba and some follow up commits try to ensure the
 user never stays on a blank VT by jumping to a login screen in
@@ -178,7 +178,7 @@ index e52360a56..0e454c880 100644
                                          /* workaround logind race for now
                                           * bug 1643874
                                           */
-                                         sleep (2);
+                                         g_usleep (2 * G_USEC_PER_SEC);
                                  }
  
  #endif
@@ -559,5 +559,5 @@ index ede22e771..80f60d24c 100644
                             NULL);
          g_object_unref (operation->session);
 -- 
-2.26.0
+2.27.0
 

@@ -1,7 +1,7 @@
-From 7c09ab6a932bb6d7836aed51a9f590809d95b0f9 Mon Sep 17 00:00:00 2001
+From 9d8e72ea9171566e9d74caaf28c8b5933ef34874 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Thu, 2 Aug 2018 14:00:46 -0400
-Subject: [PATCH 08/48] common: dedupe activate_session_id
+Subject: [PATCH 08/51] common: dedupe activate_session_id
 
 Right now there are three copies of activate_session_id.
 
@@ -397,5 +397,5 @@ index 375ef6f80..617ee36f0 100644
                  return NULL;
          }
 -- 
-2.26.0
+2.27.0
 

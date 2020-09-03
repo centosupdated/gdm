@@ -1,7 +1,7 @@
-From d48fec7e35fb828b6ce8e0312579212a7be48c4f Mon Sep 17 00:00:00 2001
+From 9b8c21080286f943d0a19431bc8c0061f4833443 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Thu, 30 Aug 2018 13:04:56 -0400
-Subject: [PATCH 22/48] common: remove unnecessary free
+Subject: [PATCH 22/51] common: remove unnecessary free
 
 This commit drops an erroneous free call, that would
 potentially free a dangling pointer.
@@ -87,5 +87,5 @@ index 59317a889..c909aceee 100644
                          g_debug ("failed to determine service of session %s: %s", sessions[i], strerror (-res));
                          ret = FALSE;
 -- 
-2.26.0
+2.27.0
 

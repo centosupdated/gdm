@@ -1,7 +1,7 @@
-From cfc1dd96dee55afde7f377878905302db9cbdcf6 Mon Sep 17 00:00:00 2001
+From b773eb570d8c5f9d2222ee39eecbc6a622d108d8 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Thu, 30 Aug 2018 16:04:41 -0400
-Subject: [PATCH 26/48] manager: don't set ran_once after running initial-setup
+Subject: [PATCH 26/51] manager: don't set ran_once after running initial-setup
 
 GdmManager tracks whether or not the user session has ran
 once, so it won't autologin a user again after logout.
@@ -129,5 +129,5 @@ index 367a731cc..c8197a043 100644
  {
          g_object_set_data (G_OBJECT (operation->session),
 -- 
-2.26.0
+2.27.0
 

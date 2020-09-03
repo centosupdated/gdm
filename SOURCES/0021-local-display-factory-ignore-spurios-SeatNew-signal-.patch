@@ -1,7 +1,7 @@
-From 31ba433072715f4f6e8eb2b1a65941469c27dbd8 Mon Sep 17 00:00:00 2001
+From abd8e1ef71d093a3ab5c110aea5fa2012d59d5e2 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Tue, 14 Aug 2018 10:21:17 -0400
-Subject: [PATCH 21/48] local-display-factory: ignore spurios SeatNew signal at
+Subject: [PATCH 21/51] local-display-factory: ignore spurios SeatNew signal at
  start up
 
 Sometimes during startup, logind will send a `SeatNew` signal for
@@ -158,5 +158,5 @@ index 6f3a4c391..127127005 100644
  
          if (! gdm_display_manage (display)) {
 -- 
-2.26.0
+2.27.0
 

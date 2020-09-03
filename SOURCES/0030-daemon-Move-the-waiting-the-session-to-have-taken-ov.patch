@@ -1,7 +1,7 @@
-From e3083a2a97aeda3fa1155c1cd9c4458a918a8ccb Mon Sep 17 00:00:00 2001
+From 0ff911467265831006aac6216060dbecff84c1cb Mon Sep 17 00:00:00 2001
 From: Hans de Goede <hdegoede@redhat.com>
 Date: Tue, 4 Sep 2018 10:56:45 +0200
-Subject: [PATCH 30/48] daemon: Move the waiting the session to have taken over
+Subject: [PATCH 30/51] daemon: Move the waiting the session to have taken over
  the fb to gdm-local-display-factory
 
 Commit 708618746683 ("gdm-wayland-session,gdm-x-session: register after
@@ -145,7 +145,7 @@ index bc6ac6855..be6b377be 100644
                                          /* workaround logind race for now
                                           * bug 1643874
                                           */
-                                         sleep (2);
+                                         g_usleep (2 * G_USEC_PER_SEC);
                                  }
  
  #endif
@@ -704,5 +704,5 @@ index 412999cf5..3b2fcef47 100644
          return exit_status;
  }
 -- 
-2.26.0
+2.27.0
 

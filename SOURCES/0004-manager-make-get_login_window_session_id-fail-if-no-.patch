@@ -1,7 +1,7 @@
-From 3969532fd960915ddf835e4076489334c6264cf9 Mon Sep 17 00:00:00 2001
+From e2e5d2a7d73baa7c24d1f14b276cb653c06dd82f Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Wed, 1 Aug 2018 15:46:11 -0400
-Subject: [PATCH 04/48] manager: make get_login_window_session_id fail if no
+Subject: [PATCH 04/51] manager: make get_login_window_session_id fail if no
  login screen
 
 Right now we oddly succeed from get_login_window_session_id
@@ -133,5 +133,5 @@ index e44b94373..a9d5628ea 100644
                                GdmDisplay *old_display)
  {
 -- 
-2.26.0
+2.27.0
 

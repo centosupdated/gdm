@@ -1,7 +1,7 @@
-From f4e7c422bec2167c9648cb063f0cb204789d5f05 Mon Sep 17 00:00:00 2001
+From 2fc9a5f9db7c9d2ab828bcff4ee5dec9c3cf3d3c Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Wed, 1 Aug 2018 16:34:30 -0400
-Subject: [PATCH 07/48] common: dedupe gdm_get_login_window_session_id
+Subject: [PATCH 07/51] common: dedupe gdm_get_login_window_session_id
 
 Right now there are two slightly different cut-and-pastes of
 the function to get the session id of the login session in
@@ -428,5 +428,5 @@ index 7a5554e9d..375ef6f80 100644
  
          if (client_is_ready) {
 -- 
-2.26.0
+2.27.0
 

@@ -1,7 +1,7 @@
-From 053106dc82ff66206a78a496b845249be9173584 Mon Sep 17 00:00:00 2001
+From a1c74e2e42dea464ab0b439b767da5c12cbf3986 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Thu, 11 Oct 2018 07:15:56 -0400
-Subject: [PATCH 47/48] local-display-factory: kill X on login just like
+Subject: [PATCH 47/51] local-display-factory: kill X on login just like
  wayland
 
 These days we kill the wayland login screen during login to
@@ -111,5 +111,5 @@ index a288f8765..aae226750 100644
  
          if (condition & G_IO_PRI) {
 -- 
-2.26.0
+2.27.0
 

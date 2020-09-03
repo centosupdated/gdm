@@ -1,7 +1,7 @@
-From e071fe9ff6808c9910854755fb975a800ffdd142 Mon Sep 17 00:00:00 2001
+From fc3503f16e9de535d2a36b904720b360370f880f Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Fri, 15 May 2020 10:08:24 -0400
-Subject: [PATCH 45/48] local-display-factory: Always force login screen to VT
+Subject: [PATCH 45/51] local-display-factory: Always force login screen to VT
  1
 
 These days we always want the login screen on VT 1, even
@@ -110,5 +110,5 @@ index 7a013c694..a288f8765 100644
                  return FALSE;
  
 -- 
-2.26.0
+2.27.0
 

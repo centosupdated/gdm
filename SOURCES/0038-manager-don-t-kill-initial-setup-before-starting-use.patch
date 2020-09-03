@@ -1,7 +1,7 @@
-From 1624c4229c83e7fcdb9a57ef59cd1e57257b5b2c Mon Sep 17 00:00:00 2001
+From c65a0dbd195be52f0db0c49ea0355fe1b5eb4c09 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Fri, 31 Aug 2018 15:48:38 -0400
-Subject: [PATCH 38/48] manager: don't kill initial-setup before starting user
+Subject: [PATCH 38/51] manager: don't kill initial-setup before starting user
  session on wayland
 
 Right now we kill initial-setup before starting the session for the user
@@ -147,5 +147,5 @@ index e896c8945..0823e8638 100644
  
          start_user_session (operation->manager, operation);
 -- 
-2.26.0
+2.27.0
 

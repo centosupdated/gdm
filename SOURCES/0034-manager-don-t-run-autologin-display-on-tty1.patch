@@ -1,7 +1,7 @@
-From f40be88d090ecdef4cf877d8c3aeb7b76f9cb785 Mon Sep 17 00:00:00 2001
+From e4c9a998f89d429d31b02997f146c8218c0742bc Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Mon, 24 Sep 2018 14:45:38 -0400
-Subject: [PATCH 34/48] manager: don't run autologin display on tty1
+Subject: [PATCH 34/51] manager: don't run autologin display on tty1
 
 tty1 is really meant for the login screen.
 If a user autologins on it and we need a login
@@ -95,5 +95,5 @@ index 4c81dac7f..e896c8945 100644
                          GdmDisplay *display)
  {
 -- 
-2.26.0
+2.27.0
 

@@ -1,7 +1,7 @@
-From a497c065b1ac546cd28d3ef75f90b4592a5ee3c5 Mon Sep 17 00:00:00 2001
+From cabcd21c17ca98e517a3eea7c9d5ce269445e3e0 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Fri, 31 Aug 2018 15:46:55 -0400
-Subject: [PATCH 25/48] session-worker: clear VT before jumping to it
+Subject: [PATCH 25/51] session-worker: clear VT before jumping to it
 
 If we're going to jump to a new VT we should make sure it's free
 of residual console text.  That way if there's flicker the user
@@ -86,5 +86,5 @@ index 391969d96..7ed2789da 100644
                          g_debug ("GdmSessionWorker: couldn't initiate jump to VT %d: %m",
                                   vt_number);
 -- 
-2.26.0
+2.27.0
 

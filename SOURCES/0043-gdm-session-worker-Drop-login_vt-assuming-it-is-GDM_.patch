@@ -1,7 +1,7 @@
-From 9d3d6d5b4ebe604959d2d718cefd658a85195409 Mon Sep 17 00:00:00 2001
+From 476230f7b721781c682d26983c9a2fd82afc45e1 Mon Sep 17 00:00:00 2001
 From: Benjamin Berg <bberg@redhat.com>
 Date: Wed, 25 Sep 2019 14:51:40 +0200
-Subject: [PATCH 43/48] gdm-session-worker: Drop login_vt assuming it is
+Subject: [PATCH 43/51] gdm-session-worker: Drop login_vt assuming it is
  GDM_INITIAL_VT
 
 When a session ends, its "session worker" is closed. Since
@@ -340,5 +340,5 @@ index b4befaa83..0bd78cfaf 100644
  
          /* blocking call, does the actual conversation */
 -- 
-2.26.0
+2.27.0
 

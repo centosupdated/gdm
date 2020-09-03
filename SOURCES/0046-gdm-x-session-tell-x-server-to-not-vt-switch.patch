@@ -1,7 +1,7 @@
-From 8af83d1468b033b00a91298a5b569d74b88a29f8 Mon Sep 17 00:00:00 2001
+From 763e31a576a4cd665e5ad06ad0eb4610cecc0b42 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Fri, 10 Jul 2020 10:45:52 -0400
-Subject: [PATCH 46/48] gdm-x-session: tell x server to not vt switch
+Subject: [PATCH 46/51] gdm-x-session: tell x server to not vt switch
 
 gdm already handles the VT switching on X's behalf,
 so it's redundant, and X does it at inopportune times,
@@ -77,5 +77,5 @@ index 3b2fcef47..d8e3c7d53 100644
  
          display_number = g_data_input_stream_read_line (data_stream,
 -- 
-2.26.0
+2.27.0
 
