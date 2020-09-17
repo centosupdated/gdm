@@ -10,7 +10,7 @@
 Name: gdm
 Epoch: 1
 Version: 3.28.3
-Release: 33%{?dist}
+Release: 34%{?dist}
 Summary: The GNOME Display Manager
 
 License: GPLv2+
@@ -109,6 +109,10 @@ Patch200048: 0048-manager-don-t-kill-initial-setup-right-away-with-Xor.patch
 Patch200049: 0049-GdmManager-GdmDisplay-Add-RegisterSession-method.patch
 Patch200050: 0050-Allow-sessions-to-register-with-GDM.patch
 Patch200051: 0051-display-Handle-failure-before-display-registration.patch
+
+Patch300001: 0001-manager-Don-t-leak-session-objects.patch
+Patch300002: 0002-session-Don-t-leak-remote-greeter-interface.patch
+Patch300003: 0003-xdmcp-display-factory-Clear-launch-environment-when-.patch
 
 Patch900001: 0001-data-add-system-dconf-databases-to-gdm-profile.patch
 
@@ -415,6 +419,10 @@ fi
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
+* Tue Sep 15 2020 Ray Strode <rstrode@redhat.com> - 3.28.3-34
+- Fix file descriptor leak
+  Resolves: #1877853
+
 * Tue Sep 01 2020 Ray Strode <rstrode@redhat.com> - 3.28.3-33
 - Fix problem with Xorg fallback
   Resolves: #1868260
