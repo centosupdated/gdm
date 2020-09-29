@@ -1,0 +1,62 @@
+From 6218cb1b5ece791451a6e9d4a367f12275fe7825 Mon Sep 17 00:00:00 2001
+From: ilmaisin <iiro.laiho@iki.fi>
+Date: Fri, 1 Feb 2019 15:32:52 +0000
+Subject: [PATCH] Accept all keyboard layouts by default to prevent confusing
+ behaviour
+
+---
+ data/dconf/defaults/00-upstream-settings | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/data/dconf/defaults/00-upstream-settings b/data/dconf/defaults/00-upstream-settings
+index f109e0a95..f47714741 100644
+--- a/data/dconf/defaults/00-upstream-settings
++++ b/data/dconf/defaults/00-upstream-settings
+@@ -1,41 +1,44 @@
+ # This file is part of the GDM packaging and should not be changed.
+ #
+ # Instead create your own file next to it with a higher numbered prefix,
+ # and run
+ #
+ #       dconf update
+ #
+ 
+ [org/gnome/desktop/session]
+ session-name='gnome'
+ 
++[org/gnome/desktop/input-sources]
++show-all-sources=true
++
+ [org/gnome/desktop/a11y]
+ always-show-universal-access-status=true
+ 
+ [org/gnome/desktop/background]
+ show-desktop-icons=false
+ 
+ [org/gnome/desktop/default-applications/terminal]
+ exec='true'
+ 
+ [org/gnome/desktop/lockdown]
+ disable-application-handlers=true
+ disable-command-line=true
+ disable-lock-screen=true
+ disable-log-out=false
+ disable-printing=true
+ disable-print-setup=true
+ disable-save-to-disk=true
+ disable-user-switching=true
+ 
+ [org/gnome/desktop/sound]
+ event-sounds=true
+ 
+ [org/gnome/settings-daemon/plugins/media-keys]
+ calculator=''
+ eject=''
+ email=''
+ help=''
+ home=''
+ media=''
+ next=''
+-- 
+2.25.1
+
