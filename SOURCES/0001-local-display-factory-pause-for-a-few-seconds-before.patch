@@ -54,7 +54,7 @@ index 403921d32..ab7e12e91 100644
 +                                        /* workaround logind race for now
 +                                         * bug 1643874
 +                                         */
-+                                        sleep (2);
++                                        g_usleep (2 * G_USEC_PER_SEC);
                                  }
  
  #endif

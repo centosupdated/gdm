@@ -10,7 +10,7 @@
 Name: gdm
 Epoch: 1
 Version: 3.28.3
-Release: 29%{?dist}
+Release: 34%{?dist}
 Summary: The GNOME Display Manager
 
 License: GPLv2+
@@ -29,8 +29,6 @@ Patch30003: 0001-data-enable-wayland-on-cirrus.patch
 Patch30004: 0001-data-only-disable-wayland-on-passthrough-virt-setups.patch
 
 Patch40001: 0001-local-display-factory-pause-for-a-few-seconds-before.patch
-
-Patch50001: 0001-manager-ensure-is-initial-is-transfered-to-autologin.patch
 
 Patch60001: 0001-session-ensure-login-screen-over-XDMCP-connects-to-i.patch
 
@@ -57,7 +55,66 @@ Patch110001: 0001-display-ask-accountservice-if-there-are-users-rather.patch
 
 Patch120001: 0001-daemon-fix-wayland-detection-when-deciding-to-bypass.patch
 
-Patch999999: system-dconf.patch
+# This truckload of patches reworks how VT allocation is done, and makes sure
+# the login screen is killed after login
+# https://bugzilla.redhat.com/show_bug.cgi?id=1618481
+Patch200001: 0001-display-factory-avoid-removing-a-display-from-store-.patch
+Patch200002: 0002-local-display-factory-Add-gdm_local_display_factory_.patch
+Patch200003: 0003-local-display-factory-Use-correct-session-type-for-n.patch
+Patch200004: 0004-manager-make-get_login_window_session_id-fail-if-no-.patch
+Patch200005: 0005-manager-avoid-leaking-session_id.patch
+Patch200006: 0006-manager-gracefully-handle-the-case-of-no-session-for.patch
+Patch200007: 0007-common-dedupe-gdm_get_login_window_session_id.patch
+Patch200008: 0008-common-dedupe-activate_session_id.patch
+Patch200009: 0009-manager-plug-leak-in-maybe_activate_other_session.patch
+Patch200010: 0010-manager-start-login-screen-if-old-one-is-finished.patch
+Patch200011: 0011-manager-don-t-bail-if-session-disappears-out-from-un.patch
+Patch200012: 0012-daemon-try-harder-to-get-to-a-login-screen-at-logout.patch
+Patch200013: 0013-local-display-factory-ensure-non-seat0-codepath-does.patch
+Patch200014: 0014-daemon-kill-and-restart-greeter-on-demand-under-wayl.patch
+Patch200015: 0015-local-display-factory-add-more-debug-messages-to-new.patch
+Patch200016: 0016-local-display-factory-don-t-start-two-greeters-at-st.patch
+Patch200017: 0017-session-worker-don-t-switch-VTs-if-we-re-already-on-.patch
+Patch200018: 0018-session-worker-fix-current-vt-detection-short-circui.patch
+Patch200019: 0019-local-display-factory-don-t-jump-to-failed-display.patch
+Patch200020: 0020-local-display-factory-add-some-more-debug-statements.patch
+Patch200021: 0021-local-display-factory-ignore-spurios-SeatNew-signal-.patch
+Patch200022: 0022-common-remove-unnecessary-free.patch
+Patch200023: 0023-common-don-t-bail-if-session-disappears-out-from-und.patch
+Patch200024: 0024-manager-better-logind-handling.patch
+Patch200025: 0025-session-worker-clear-VT-before-jumping-to-it.patch
+Patch200026: 0026-manager-don-t-set-ran_once-after-running-initial-set.patch
+Patch200027: 0027-manager-start-initial-setup-right-away.patch
+Patch200028: 0028-gdm-wayland-session-gdm-x-session-register-after-del.patch
+Patch200029: 0029-local-display-factory-defer-killing-greeter-until-ne.patch
+Patch200030: 0030-daemon-Move-the-waiting-the-session-to-have-taken-ov.patch
+Patch200031: 0031-local-display-factory-don-t-autoreap-initial-setup.patch
+Patch200032: 0032-manager-rework-how-autologin-is-figured-out.patch
+Patch200033: 0033-manager-correct-display-confusion.patch
+Patch200034: 0034-manager-don-t-run-autologin-display-on-tty1.patch
+Patch200035: 0035-local-display-factory-Remove-initial-VT-is-in-use-ch.patch
+Patch200036: 0036-local-display-factory-Remove-same-VT-so-don-t-switch.patch
+Patch200037: 0037-local-display-factory-handle-reviving-displays-that-.patch
+Patch200038: 0038-manager-don-t-kill-initial-setup-before-starting-use.patch
+Patch200039: 0039-manager-do-initial-setup-post-work-in-manager-code.patch
+Patch200040: 0040-display-store-make-foreach-ignore-callback-return-va.patch
+Patch200041: 0041-xdmcp-display-factory-don-t-return-value-from-foreac.patch
+Patch200042: 0042-GdmLocalDisplayFactory-Store-VT-number-not-tty-ident.patch
+Patch200043: 0043-gdm-session-worker-Drop-login_vt-assuming-it-is-GDM_.patch
+Patch200044: 0044-session-worker-ensure-initial-vt-is-never-picked-for.patch
+Patch200045: 0045-local-display-factory-Always-force-login-screen-to-V.patch
+Patch200046: 0046-gdm-x-session-tell-x-server-to-not-vt-switch.patch
+Patch200047: 0047-local-display-factory-kill-X-on-login-just-like-wayl.patch
+Patch200048: 0048-manager-don-t-kill-initial-setup-right-away-with-Xor.patch
+Patch200049: 0049-GdmManager-GdmDisplay-Add-RegisterSession-method.patch
+Patch200050: 0050-Allow-sessions-to-register-with-GDM.patch
+Patch200051: 0051-display-Handle-failure-before-display-registration.patch
+
+Patch300001: 0001-manager-Don-t-leak-session-objects.patch
+Patch300002: 0002-session-Don-t-leak-remote-greeter-interface.patch
+Patch300003: 0003-xdmcp-display-factory-Clear-launch-environment-when-.patch
+
+Patch900001: 0001-data-add-system-dconf-databases-to-gdm-profile.patch
 
 BuildRequires: pam-devel >= 0:%{pam_version}
 BuildRequires: desktop-file-utils >= %{desktop_file_utils_version}
@@ -116,6 +173,7 @@ Requires: system-logos
 Requires: xorg-x11-server-utils
 Requires: xorg-x11-xinit
 Recommends: xorg-x11-server-Xorg
+Conflicts: xorg-x11-server-Xorg < 1.20.8-4
 
 Obsoletes: gdm-libs < 1:3.12.0-3
 Provides: gdm-libs%{?_isa} = %{epoch}:%{version}-%{release}
@@ -211,6 +269,8 @@ mkdir -p %{buildroot}%{_datadir}/gdm/autostart/LoginWindow
 
 mkdir -p %{buildroot}/run/gdm
 
+mkdir -p %{buildroot}%{_sysconfdir}/dconf/db/gdm.d/locks
+
 rm -f %{buildroot}%{_bindir}/gdm-screenshot
 
 find %{buildroot} -name '*.a' -delete
@@ -303,6 +363,8 @@ fi
 %dir %{_sysconfdir}/gdm/PreSession
 %dir %{_sysconfdir}/gdm/PostSession
 %dir %{_sysconfdir}/gdm/PostLogin
+%dir %{_sysconfdir}/dconf/db/gdm.d
+%dir %{_sysconfdir}/dconf/db/gdm.d/locks
 %{_datadir}/pixmaps/*.png
 %{_datadir}/glib-2.0/schemas/org.gnome.login-screen.gschema.xml
 %{_datadir}/glib-2.0/schemas/org.gnome.login-screen.gschema.override
@@ -357,6 +419,26 @@ fi
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
+* Tue Sep 15 2020 Ray Strode <rstrode@redhat.com> - 3.28.3-34
+- Fix file descriptor leak
+  Resolves: #1877853
+
+* Tue Sep 01 2020 Ray Strode <rstrode@redhat.com> - 3.28.3-33
+- Fix problem with Xorg fallback
+  Resolves: #1868260
+
+* Tue Aug 11 2020 Ray Strode <rstrode@redhat.com> - 3.28.3-32
+- Add dconf db to file manifest
+  Related: #1833158
+
+* Thu Jul 23 2020 Ray Strode <rstrode@redhat.com> - 3.28.3-31
+- add back gdm system db to dconf profile
+  Resolves: #1833158
+
+* Mon Jul 13 2020 Ray Strode <rstrode@redhat.com> - 3.28.3-30
+- Make sure login screen is killed during login
+  Resolves: #1618481
+
 * Wed Feb 05 2020 Ray Strode <rstrode@redhat.com> - 3.28.3-29
 - Make GNOME work slightly better in the multiple logins case.
   Related: #1710882
