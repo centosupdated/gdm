@@ -10,7 +10,7 @@
 Name: gdm
 Epoch: 1
 Version: 3.28.2
-Release: 23%{?dist}
+Release: 24%{?dist}
 Summary: The GNOME Display Manager
 
 License: GPLv2+
@@ -56,6 +56,10 @@ Patch110006: 0006-manager-ensure-factories-are-stopped-at-shutdown.patch
 Patch110007: 0007-daemon-run-PostSession-script-from-mnager-not-worker.patch
 
 Patch120001: 0001-Accept-all-keyboard-layouts-by-default-to-prevent-co.patch
+
+Patch130001: 0001-manager-Don-t-leak-session-objects.patch
+Patch130002: 0002-session-Don-t-leak-remote-greeter-interface.patch
+Patch130003: 0003-xdmcp-display-factory-Clear-launch-environment-when-.patch
 
 Patch900000: audit-4.patch
 Patch900001: clear-screen.patch
@@ -384,6 +388,10 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor >&/dev/null || :
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
+* Thu Sep 17 2020 Ray Strode <rstrode@redhat.com> 3.28.2-24
+- Fix FD leak on logout
+  Resolves: #1877583
+
 * Wed May 06 2020 Ray Strode <rstrode@redhat.com> - 3.28.2-23
 - Support exotic keyboard layouts better
   Related: #1734143
