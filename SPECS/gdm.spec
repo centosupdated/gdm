@@ -10,7 +10,7 @@
 Name: gdm
 Epoch: 1
 Version: 3.28.2
-Release: 24%{?dist}
+Release: 25%{?dist}
 Summary: The GNOME Display Manager
 
 License: GPLv2+
@@ -60,6 +60,22 @@ Patch120001: 0001-Accept-all-keyboard-layouts-by-default-to-prevent-co.patch
 Patch130001: 0001-manager-Don-t-leak-session-objects.patch
 Patch130002: 0002-session-Don-t-leak-remote-greeter-interface.patch
 Patch130003: 0003-xdmcp-display-factory-Clear-launch-environment-when-.patch
+
+Patch140001: 0001-libgdm-drop-support-for-serializing-multiple-opens.patch
+Patch140002: 0002-libgdm-don-t-keep-manager-proxy-around-longer-than-w.patch
+Patch140003: 0003-libgdm-get-connection-explicitly.patch
+Patch140004: 0004-libgdm-Drop-weak-refs-on-the-GDBusConnection.patch
+Patch140005: 0005-libgdm-Unref-the-manager-propagated-from-task.patch
+Patch140006: 0006-libgdm-Don-t-double-ref-the-connection-got-from-task.patch
+Patch140007: 0007-libgdm-Don-t-leak-connection-on-sync-re-authenticati.patch
+Patch140008: 0008-libgdm-Use-auto-pointers-and-cleanup-code.patch
+Patch140009: 0009-libgdb-Try-to-reuse-connections-from-the-available-p.patch
+Patch140010: 0010-libgdm-Don-t-save-manager-address.patch
+Patch140011: 0011-libgdm-Return-NULL-on-invalid-client-instances.patch
+Patch140012: 0012-libgdm-use-g_autoptr-to-manage-objects-lifecycle.patch
+Patch140013: 0013-libgdm-Fix-client-leaks-from-g_async_result_get_sour.patch
+Patch140014: 0014-libgdm-Fetch-connection-synchronously.patch
+Patch140015: 0015-libgdm-Don-t-leak-user-verifier-extensions-on-unlock.patch
 
 Patch900000: audit-4.patch
 Patch900001: clear-screen.patch
@@ -388,6 +404,10 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor >&/dev/null || :
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
+* Fri Sep 25 2020 Ray Strode <rstrode@redhat.com> - 3.28.2-25
+- Backport some libgdm leak fixes from upstream
+  Resolves: #1882821
+
 * Thu Sep 17 2020 Ray Strode <rstrode@redhat.com> 3.28.2-24
 - Fix FD leak on logout
   Resolves: #1877583
