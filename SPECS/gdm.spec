@@ -10,7 +10,7 @@
 Name: gdm
 Epoch: 1
 Version: 3.28.3
-Release: 34%{?dist}
+Release: 35%{?dist}
 Summary: The GNOME Display Manager
 
 License: GPLv2+
@@ -115,6 +115,8 @@ Patch300002: 0002-session-Don-t-leak-remote-greeter-interface.patch
 Patch300003: 0003-xdmcp-display-factory-Clear-launch-environment-when-.patch
 
 Patch900001: 0001-data-add-system-dconf-databases-to-gdm-profile.patch
+
+Patch1000001: 0001-Stop-disabling-Wayland-for-server-GPUs.patch
 
 BuildRequires: pam-devel >= 0:%{pam_version}
 BuildRequires: desktop-file-utils >= %{desktop_file_utils_version}
@@ -419,6 +421,10 @@ fi
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
+* Tue Nov 10 2020 Jonas Ådahl <jadahl@redhat.com> - 3.28.3-35
+- Stop disabling Wayland for server GPUs
+  Related: #1670273
+
 * Tue Sep 15 2020 Ray Strode <rstrode@redhat.com> - 3.28.3-34
 - Fix file descriptor leak
   Resolves: #1877853
