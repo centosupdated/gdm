@@ -210,5 +210,5 @@ index 66f6102ec..afe78087f 100644
          g_return_val_if_fail (GDM_IS_CLIENT (client), NULL);
  
 -- 
-2.26.2
+2.25.1
 

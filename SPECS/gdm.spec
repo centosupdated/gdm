@@ -10,7 +10,7 @@
 Name: gdm
 Epoch: 1
 Version: 3.28.2
-Release: 25%{?dist}
+Release: 26%{?dist}
 Summary: The GNOME Display Manager
 
 License: GPLv2+
@@ -404,6 +404,10 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor >&/dev/null || :
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
+* Thu Nov 12 2020 Ray Strode <rstrode@redhat.com> - 3.28.2-26
+- Fix warning during unlock
+  Related: #1897063
+
 * Fri Sep 25 2020 Ray Strode <rstrode@redhat.com> - 3.28.2-25
 - Backport some libgdm leak fixes from upstream
   Resolves: #1882821

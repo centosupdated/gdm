@@ -1271,5 +1271,5 @@ index 28cb72536..f9e3faee2 100644
  
          client->priv->chooser = chooser;
 -- 
-2.26.2
+2.25.1
 

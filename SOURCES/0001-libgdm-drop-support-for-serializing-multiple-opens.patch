@@ -378,5 +378,5 @@ index 58ede0aab..06dfe725e 100644
  
          if (client->priv->manager == NULL) {
 -- 
-2.26.2
+2.25.1
 

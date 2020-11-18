@@ -168,5 +168,5 @@ index f9e3faee2..66f6102ec 100644
          gdm_user_verifier_call_enable_extensions (user_verifier,
                                                    (const char * const *)
 -- 
-2.26.2
+2.25.1
 

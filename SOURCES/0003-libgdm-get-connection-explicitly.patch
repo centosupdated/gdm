@@ -1042,5 +1042,5 @@ index e02e3ea57..e7b93e382 100644
  gdm_client_finalize (GObject *object)
  {
 -- 
-2.26.2
+2.25.1
 

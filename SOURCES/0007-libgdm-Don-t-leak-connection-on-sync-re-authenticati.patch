@@ -75,5 +75,5 @@ index 36292148c..335a040a2 100644
          g_debug ("GdmClient: connecting to address: %s", client->priv->address);
  
 -- 
-2.26.2
+2.25.1
 

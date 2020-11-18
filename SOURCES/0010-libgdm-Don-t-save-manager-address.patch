@@ -303,5 +303,5 @@ index acf016a48..0e8bf4399 100644
  gdm_client_set_enabled_extensions (GdmClient          *client,
                                     const char * const *extensions)
 -- 
-2.26.2
+2.25.1
 

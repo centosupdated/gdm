@@ -1025,5 +1025,5 @@ index 06dfe725e..e02e3ea57 100644
   * Enables GDM's pam extensions.  Currently, only
   * org.gnome.DisplayManager.UserVerifier.ChoiceList is supported.
 -- 
-2.26.2
+2.25.1
 

@@ -561,5 +561,5 @@ index e7b93e382..f327344ec 100644
          g_return_if_fail (object != NULL);
          g_return_if_fail (GDM_IS_CLIENT (object));
 -- 
-2.26.2
+2.25.1
 
