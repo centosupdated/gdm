@@ -10,7 +10,7 @@
 Name: gdm
 Epoch: 1
 Version: 3.28.3
-Release: 35%{?dist}
+Release: 37%{?dist}
 Summary: The GNOME Display Manager
 
 License: GPLv2+
