@@ -1,4 +1,4 @@
-From ac45b0745db7a8e8cbdd3a2880c0e39f0f3681a3 Mon Sep 17 00:00:00 2001
+From 2724b4fd6d4ac527acc481f056f535141b63fe24 Mon Sep 17 00:00:00 2001
 From: Iain Lane <iainl@gnome.org>
 Date: Tue, 7 May 2019 15:57:43 +0100
 Subject: [PATCH 49/51] GdmManager, GdmDisplay: Add RegisterSession method
@@ -6,13 +6,13 @@ Subject: [PATCH 49/51] GdmManager, GdmDisplay: Add RegisterSession method
 Window managers can use this to register with GDM when they've finished
 starting up and started displaying.
 ---
- daemon/gdm-display.c   | 27 +++++++++++++++++++++++++++
+ daemon/gdm-display.c   | 24 ++++++++++++++++++++++++
  daemon/gdm-manager.c   | 30 ++++++++++++++++++++++++++++++
  daemon/gdm-manager.xml |  3 +++
- 3 files changed, 60 insertions(+)
+ 3 files changed, 57 insertions(+)
 
 diff --git a/daemon/gdm-display.c b/daemon/gdm-display.c
-index 1cef8c7c1..09cc2e116 100644
+index 1cef8c7c1..56799741d 100644
 --- a/daemon/gdm-display.c
 +++ b/daemon/gdm-display.c
 @@ -64,82 +64,84 @@ struct GdmDisplayPrivate
@@ -100,7 +100,7 @@ index 1cef8c7c1..09cc2e116 100644
          return self->priv->creation_time;
  }
  
-@@ -733,60 +735,71 @@ static void
+@@ -733,60 +735,68 @@ static void
  _gdm_display_set_x11_display_number (GdmDisplay     *self,
                                       int             num)
  {
@@ -135,11 +135,8 @@ index 1cef8c7c1..09cc2e116 100644
 +_gdm_display_set_session_registered (GdmDisplay     *self,
 +                                     gboolean        registered)
 +{
-+        GdmDisplayPrivate *priv;
-+
-+        priv = gdm_display_get_instance_private (self);
 +        g_debug ("GdmDisplay: session registered: %s", registered? "yes" : "no");
-+        priv->session_registered = registered;
++        self->priv->session_registered = registered;
 +}
 +
  static void
@@ -172,7 +169,7 @@ index 1cef8c7c1..09cc2e116 100644
                            guint           prop_id,
                            const GValue   *value,
                            GParamSpec     *pspec)
-@@ -811,60 +824,63 @@ gdm_display_set_property (GObject        *object,
+@@ -811,60 +821,63 @@ gdm_display_set_property (GObject        *object,
          case PROP_SESSION_CLASS:
                  _gdm_display_set_session_class (self, g_value_get_string (value));
                  break;
@@ -236,7 +233,7 @@ index 1cef8c7c1..09cc2e116 100644
                  g_value_set_string (value, self->priv->session_id);
                  break;
          case PROP_SESSION_CLASS:
-@@ -881,60 +897,63 @@ gdm_display_get_property (GObject        *object,
+@@ -881,60 +894,63 @@ gdm_display_get_property (GObject        *object,
                  break;
          case PROP_X11_DISPLAY_NAME:
                  g_value_set_string (value, self->priv->x11_display_name);
@@ -300,7 +297,7 @@ index 1cef8c7c1..09cc2e116 100644
                              GdmDisplay            *self)
  {
          char *hostname;
-@@ -1197,60 +1216,68 @@ gdm_display_class_init (GdmDisplayClass *klass)
+@@ -1197,60 +1213,68 @@ gdm_display_class_init (GdmDisplayClass *klass)
                                                                G_PARAM_READABLE));
  
          g_object_class_install_property (object_class,
@@ -550,5 +547,5 @@ index f11f3fb73..92ef1d02d 100644
    </interface>
  </node>
 -- 
-2.27.0
+2.28.0
 

@@ -10,7 +10,7 @@
 Name: gdm
 Epoch: 1
 Version: 3.28.3
-Release: 38%{?dist}
+Release: 39%{?dist}
 Summary: The GNOME Display Manager
 
 License: GPLv2+
@@ -109,6 +109,12 @@ Patch200048: 0048-manager-don-t-kill-initial-setup-right-away-with-Xor.patch
 Patch200049: 0049-GdmManager-GdmDisplay-Add-RegisterSession-method.patch
 Patch200050: 0050-Allow-sessions-to-register-with-GDM.patch
 Patch200051: 0051-display-Handle-failure-before-display-registration.patch
+
+# CVE-2020-16125
+Patch210001: 0001-display-Exit-with-failure-if-loading-existing-users-.patch
+
+# CVE-2020-27837
+Patch220001: 0001-session-worker-Don-t-switch-back-VTs-until-session-i.patch
 
 Patch300001: 0001-manager-Don-t-leak-session-objects.patch
 Patch300002: 0002-session-Don-t-leak-remote-greeter-interface.patch
@@ -419,6 +425,11 @@ fi
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
+* Wed Jan 27 2021 Ray Strode <rstrode@redhat.com> - 3.28.3-39
+- Ensure login screen display server is is killed at log in
+- Pull in fixes for two security issues
+  Resolves: #1918391
+
 * Tue Nov 10 2020 Jonas Ådahl <jadahl@redhat.com> - 3.28.3-38
 - Re-add disabling Wayland for server GPUs
   Related: #1670273
