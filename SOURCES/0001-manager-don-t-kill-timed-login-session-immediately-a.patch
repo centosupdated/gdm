@@ -15,10 +15,10 @@ treated as autologin sessions.
  1 file changed, 2 insertions(+), 1 deletion(-)
 
 diff --git a/daemon/gdm-manager.c b/daemon/gdm-manager.c
-index 2118c5834..b2d0578f5 100644
+index 1943d89e4..72d44b006 100644
 --- a/daemon/gdm-manager.c
 +++ b/daemon/gdm-manager.c
-@@ -1841,61 +1841,62 @@ on_start_user_session (StartUserSessionOperation *operation)
+@@ -1838,61 +1838,62 @@ on_start_user_session (StartUserSessionOperation *operation)
                                  NULL);
          } else {
                  uid_t allowed_uid;
@@ -52,23 +52,16 @@ index 2118c5834..b2d0578f5 100644
 -                if (g_strcmp0 (operation->service_name, "gdm-autologin") == 0) {
 +                if ((g_strcmp0 (operation->service_name, "gdm-autologin") == 0) &&
 +                    !gdm_session_client_is_connected (operation->session)) {
-                         gboolean was_initial = FALSE;
- 
-                         g_object_get (G_OBJECT (display), "is-initial", &was_initial, NULL);
- 
                          /* remove the unused prepared greeter display since we're not going
                           * to have a greeter */
                          gdm_display_store_remove (self->priv->display_store, display);
                          g_object_unref (display);
- 
-                         should_be_initial = was_initial;
                  }
  
                  /* Give the user session a new display object for bookkeeping purposes */
                  create_display_for_user_session (operation->manager,
                                                   operation->session,
-                                                  session_id,
-                                                  should_be_initial);
+                                                  session_id);
          }
  
          if (starting_user_session_right_away) {
@@ -82,6 +75,13 @@ index 2118c5834..b2d0578f5 100644
  static void
  queue_start_user_session (GdmManager *manager,
                            GdmSession *session,
+                           const char *service_name)
+ {
+         StartUserSessionOperation *operation;
+ 
+         operation = g_slice_new0 (StartUserSessionOperation);
+         operation->manager = manager;
+         operation->session = g_object_ref (session);
 -- 
-2.21.0
+2.26.0
 
