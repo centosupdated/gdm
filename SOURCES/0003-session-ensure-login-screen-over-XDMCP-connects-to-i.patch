@@ -1,7 +1,7 @@
-From b8c942b5f191eaa39ac1e578fa019b32a516cd5c Mon Sep 17 00:00:00 2001
+From 9a2de416bc13fc40a6d7f2e4e6cb9cf64be2854f Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Mon, 11 Feb 2019 10:32:55 -0500
-Subject: [PATCH] session: ensure login screen over XDMCP connects to its
+Subject: [PATCH 3/3] session: ensure login screen over XDMCP connects to its
  session
 
 Right now GTK preferentially picks the wayland display over an
@@ -17,10 +17,10 @@ the session is X11.
  1 file changed, 19 insertions(+)
 
 diff --git a/daemon/gdm-session.c b/daemon/gdm-session.c
-index e6640aac7..0f821e390 100644
+index c891fb577..d95cef905 100644
 --- a/daemon/gdm-session.c
 +++ b/daemon/gdm-session.c
-@@ -2614,60 +2614,79 @@ set_up_session_environment (GdmSession *self)
+@@ -2686,60 +2686,79 @@ set_up_session_environment (GdmSession *self)
  }
  
  static void
@@ -42,8 +42,8 @@ index e6640aac7..0f821e390 100644
  {
          const char *session_type = "x11";
  
-         if (self->priv->session_type != NULL) {
-                 session_type = self->priv->session_type;
+         if (self->session_type != NULL) {
+                 session_type = self->session_type;
          }
  
          gdm_dbus_worker_call_set_environment_variable (conversation->worker_proxy,
@@ -101,5 +101,5 @@ index e6640aac7..0f821e390 100644
          gpointer key, value;
  
 -- 
-2.18.1
+2.31.1
 

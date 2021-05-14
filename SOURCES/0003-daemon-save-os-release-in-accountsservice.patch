@@ -1,174 +1,37 @@
-From f12d17a6f4f76ba037e9126113684777a070a8f4 Mon Sep 17 00:00:00 2001
+From 35e2d1d298607c3fdb2cbbfb1cf878dc9cbbf546 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Mon, 20 Aug 2018 14:30:59 -0400
-Subject: [PATCH 3/4] daemon: save os-release in accountsservice
+Subject: [PATCH 3/5] daemon: save os-release in accountsservice
 
 It can be useful to know what OS a user was running
 when they logged in (to detect upgrades).
 
 This commit saves that information in accountsservice.
 ---
- daemon/Makefile.am                            | 10 ++
- daemon/gdm-session-settings.c                 | 98 +++++++++++++++++++
- data/Makefile.am                              |  2 +
  .../com.redhat.AccountsServiceUser.System.xml | 10 ++
- 4 files changed, 120 insertions(+)
- create mode 100644 data/com.redhat.AccountsServiceUser.System.xml
+ daemon/gdm-session-settings.c                 | 98 +++++++++++++++++++
+ daemon/meson.build                            |  8 ++
+ 3 files changed, 116 insertions(+)
+ create mode 100644 daemon/com.redhat.AccountsServiceUser.System.xml
 
-diff --git a/daemon/Makefile.am b/daemon/Makefile.am
-index 3b1b15122..b77c9276e 100644
---- a/daemon/Makefile.am
-+++ b/daemon/Makefile.am
-@@ -14,137 +14,147 @@ AM_CPPFLAGS = \
- 	-DLIBEXECDIR=\"$(libexecdir)\"			\
- 	-DLOCALSTATEDIR=\"$(localstatedir)\"		\
- 	-DLOGDIR=\"$(logdir)\"				\
- 	-DSBINDIR=\"$(sbindir)\"			\
- 	-DSYSCONFDIR=\"$(sysconfdir)\"			\
- 	-DGNOMELOCALEDIR=\""$(datadir)/locale"\"	\
- 	-DGDM_RUN_DIR=\"$(GDM_RUN_DIR)\"		\
- 	-DGDM_XAUTH_DIR=\"$(GDM_XAUTH_DIR)\"		\
- 	-DGDM_SCREENSHOT_DIR=\"$(GDM_SCREENSHOT_DIR)\"		\
- 	-DGDM_CACHE_DIR=\""$(localstatedir)/cache/gdm"\"	\
- 	-DGDM_SESSION_DEFAULT_PATH=\"$(GDM_SESSION_DEFAULT_PATH)\" \
- 	$(DISABLE_DEPRECATED_CFLAGS)			\
- 	$(DAEMON_CFLAGS)				\
- 	$(XLIB_CFLAGS)					\
- 	$(WARN_CFLAGS)					\
- 	$(DEBUG_CFLAGS)					\
- 	$(SYSTEMD_CFLAGS)				\
- 	$(JOURNALD_CFLAGS)				\
- 	$(LIBSELINUX_CFLAGS)	 			\
- 	-DLANG_CONFIG_FILE=\"$(LANG_CONFIG_FILE)\"	\
- 	$(NULL)
- 
- BUILT_SOURCES =					\
- 	gdm-display-glue.h			\
- 	gdm-manager-glue.h			\
- 	gdm-local-display-glue.h		\
- 	gdm-local-display-factory-glue.h	\
- 	gdm-session-glue.h			\
- 	gdm-session-worker-glue.h		\
- 	gdm-session-enum-types.h		\
-+	com.redhat.AccountsServiceUser.System.h \
- 	$(NULL)
- 
- gdm-session-enum-types.h: gdm-session-enum-types.h.in gdm-session.h
- 	$(AM_V_GEN) glib-mkenums --template $^ > $@
- 
- gdm-session-enum-types.c: gdm-session-enum-types.c.in gdm-session.h
- 	$(AM_V_GEN) glib-mkenums --template $^ > $@
- 
- gdm-display-glue.c gdm-display-glue.h: gdm-display.xml Makefile.am
- 	$(AM_V_GEN)gdbus-codegen 					\
- 		--c-namespace=GdmDBus					\
- 		--interface-prefix=org.gnome.DisplayManager		\
- 		--generate-c-code=gdm-display-glue			\
- 		$(srcdir)/gdm-display.xml
- 
- gdm-local-display-glue.c gdm-local-display-glue.h: gdm-local-display.xml Makefile.am
- 	$(AM_V_GEN)gdbus-codegen 					\
- 		--c-namespace=GdmDBus					\
- 		--interface-prefix=org.gnome.DisplayManager		\
- 		--generate-c-code=gdm-local-display-glue		\
- 		$(srcdir)/gdm-local-display.xml
- 
- gdm-local-display-factory-glue.c gdm-local-display-factory-glue.h : gdm-local-display-factory.xml Makefile.am
- 	$(AM_V_GEN)gdbus-codegen 					\
- 		--c-namespace=GdmDBus					\
- 		--interface-prefix=org.gnome.DisplayManager		\
- 		--generate-c-code=gdm-local-display-factory-glue	\
- 		$(srcdir)/gdm-local-display-factory.xml
- 
- gdm-manager-glue.c gdm-manager-glue.h : gdm-manager.xml Makefile.am
- 	$(AM_V_GEN)gdbus-codegen 					\
- 		--c-namespace=GdmDBus					\
- 		--interface-prefix=org.gnome.DisplayManager		\
- 		--generate-c-code=gdm-manager-glue			\
- 		$(srcdir)/gdm-manager.xml
- 
- gdm-session-glue.c gdm-session-glue.h : gdm-session.xml Makefile.am
- 	$(AM_V_GEN)gdbus-codegen 					\
- 		--c-namespace=GdmDBus					\
- 		--interface-prefix=org.gnome.DisplayManager		\
- 		--generate-c-code=gdm-session-glue			\
- 		$(srcdir)/gdm-session.xml
- 
- gdm-session-worker-glue.c gdm-session-worker-glue.h : gdm-session-worker.xml Makefile.am
- 	$(AM_V_GEN)gdbus-codegen 					\
- 		--c-namespace=GdmDBus					\
- 		--interface-prefix=org.gnome.DisplayManager		\
- 		--generate-c-code=gdm-session-worker-glue		\
- 		$(srcdir)/gdm-session-worker.xml
- 
-+com.redhat.AccountsServiceUser.System.c com.redhat.AccountsServiceUser.System.h: $(top_srcdir)/data/com.redhat.AccountsServiceUser.System.xml Makefile.am
-+	$(AM_V_GEN)gdbus-codegen 					\
-+		--c-namespace=Gdm					\
-+		--interface-prefix=com.redhat				\
-+		--generate-c-code=com.redhat.AccountsServiceUser.System	\
-+		$(top_srcdir)/data/com.redhat.AccountsServiceUser.System.xml
+diff --git a/daemon/com.redhat.AccountsServiceUser.System.xml b/daemon/com.redhat.AccountsServiceUser.System.xml
+new file mode 100644
+index 000000000..67f5f302c
+--- /dev/null
++++ b/daemon/com.redhat.AccountsServiceUser.System.xml
+@@ -0,0 +1,10 @@
++<node>
++  <interface name="com.redhat.AccountsServiceUser.System">
 +
- noinst_PROGRAMS = 		\
- 	test-session-client	\
- 	$(NULL)
- 
- test_session_client_SOURCES = \
- 	test-session-client.c	\
- 	$(NULL)
- 
- nodist_test_session_client_SOURCES =	\
- 	gdm-session-glue.h		\
- 	gdm-session-glue.c		\
- 	gdm-manager-glue.h		\
- 	gdm-manager-glue.c		\
- 	$(NULL)
- 
- test_session_client_LDADD =	\
- 	$(DAEMON_LIBS)		\
- 	$(NULL)
- 
- libexec_PROGRAMS = 			\
- 	gdm-session-worker		\
- 	gdm-wayland-session		\
- 	gdm-x-session			\
- 	$(NULL)
- 
- gdm_session_worker_SOURCES = 			\
- 	session-worker-main.c 			\
-+	com.redhat.AccountsServiceUser.System.h \
-+	com.redhat.AccountsServiceUser.System.c \
- 	gdm-session.c				\
- 	gdm-session.h				\
- 	gdm-session-settings.h			\
- 	gdm-session-settings.c			\
- 	gdm-session-auditor.h			\
- 	gdm-session-auditor.c			\
- 	gdm-session-record.c			\
- 	gdm-session-record.h			\
- 	gdm-session-worker.h			\
- 	gdm-session-worker.c			\
- 	gdm-session-worker-job.c		\
- 	gdm-session-worker-common.c		\
- 	gdm-session-worker-common.h		\
- 	gdm-dbus-util.c				\
- 	gdm-dbus-util.h				\
- 	$(NULL)
- 
- if SUPPORTS_PAM_EXTENSIONS
- gdm_session_worker_SOURCES += $(top_srcdir)/pam-extensions/gdm-pam-extensions.h
- endif
- 
- nodist_gdm_session_worker_SOURCES =		\
- 	gdm-session-glue.h			\
- 	gdm-session-glue.c			\
- 	gdm-session-worker-glue.c		\
- 	gdm-session-worker-glue.h		\
- 	gdm-session-enum-types.c		\
- 	gdm-session-enum-types.h		\
- 	$(NULL)
- 
++    <annotation name="org.freedesktop.Accounts.VendorExtension" value="true"/>
++
++    <property name="id" type="s" access="readwrite"/>
++    <property name="version-id" type="s" access="readwrite"/>
++
++  </interface>
++</node>
 diff --git a/daemon/gdm-session-settings.c b/daemon/gdm-session-settings.c
-index 8463fad32..921e4d501 100644
+index 5b64cb65b..5bcfdc14f 100644
 --- a/daemon/gdm-session-settings.c
 +++ b/daemon/gdm-session-settings.c
 @@ -1,70 +1,77 @@
@@ -245,15 +108,15 @@ index 8463fad32..921e4d501 100644
          PROP_IS_LOADED
  };
  
- G_DEFINE_TYPE (GdmSessionSettings, gdm_session_settings, G_TYPE_OBJECT)
+ G_DEFINE_TYPE_WITH_PRIVATE (GdmSessionSettings,
+                             gdm_session_settings,
+                             G_TYPE_OBJECT)
  
- static void
- gdm_session_settings_class_init (GdmSessionSettingsClass *settings_class)
 @@ -107,60 +114,62 @@ gdm_session_settings_class_install_properties (GdmSessionSettingsClass *settings
          g_object_class_install_property (object_class, PROP_LANGUAGE_NAME, param_spec);
  
          param_spec = g_param_spec_boolean ("is-loaded", NULL, NULL,
-                                            FALSE, G_PARAM_READABLE);
+                                            FALSE, G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
          g_object_class_install_property (object_class, PROP_IS_LOADED, param_spec);
  }
  
@@ -536,89 +399,133 @@ index 8463fad32..921e4d501 100644
  
          return TRUE;
  }
-diff --git a/data/Makefile.am b/data/Makefile.am
-index 192dfa052..d69021985 100644
---- a/data/Makefile.am
-+++ b/data/Makefile.am
-@@ -8,60 +8,62 @@ SUBDIRS =			\
- 	$(NULL)
+diff --git a/daemon/meson.build b/daemon/meson.build
+index 2e61b6447..71c650398 100644
+--- a/daemon/meson.build
++++ b/daemon/meson.build
+@@ -15,114 +15,122 @@ local_display_dbus_gen = gnome.gdbus_codegen('gdm-local-display-glue',
+   'gdm-local-display.xml',
+   namespace: 'GdmDBus',
+   interface_prefix: 'org.gnome.DisplayManager',
+   autocleanup: 'all',
+ )
+ local_display_factory_dbus_gen = gnome.gdbus_codegen('gdm-local-display-factory-glue',
+   'gdm-local-display-factory.xml',
+   namespace: 'GdmDBus',
+   interface_prefix: 'org.gnome.DisplayManager',
+   autocleanup: 'all',
+ )
+ manager_dbus_gen = gnome.gdbus_codegen('gdm-manager-glue',
+   'gdm-manager.xml',
+   namespace: 'GdmDBus',
+   interface_prefix: 'org.gnome.DisplayManager',
+   autocleanup: 'all',
+ )
+ session_dbus_gen = gnome.gdbus_codegen('gdm-session-glue',
+   'gdm-session.xml',
+   namespace: 'GdmDBus',
+   interface_prefix: 'org.gnome.DisplayManager',
+   autocleanup: 'all',
+ )
+ session_worker_dbus_gen = gnome.gdbus_codegen('gdm-session-worker-glue',
+   'gdm-session-worker.xml',
+   namespace: 'GdmDBus',
+   interface_prefix: 'org.gnome.DisplayManager',
+   autocleanup: 'all',
+ )
  
- initdir = $(gdmconfdir)/Init
- postdir = $(gdmconfdir)/PostSession
- predir = $(gdmconfdir)/PreSession
- postlogindir = $(gdmconfdir)/PostLogin
- workingdir = $(GDM_WORKING_DIR)
- xauthdir = $(GDM_XAUTH_DIR)
- screenshotdir = $(GDM_SCREENSHOT_DIR)
- cachedir = $(localstatedir)/cache/gdm
- 
- Init: $(srcdir)/Init.in
- 	sed	-e 's,[@]X_PATH[@],$(X_PATH),g' \
- 		<$(srcdir)/Init.in >Init
- 
- PreSession: $(srcdir)/PreSession.in
- 	sed	-e 's,[@]X_PATH[@],$(X_PATH),g' \
- 		<$(srcdir)/PreSession.in >PreSession
- PostSession: $(srcdir)/PostSession.in
- 	sed	-e 's,[@]X_PATH[@],$(X_PATH),g' \
- 		<$(srcdir)/PostSession.in >PostSession
- 
- gdm.conf-custom: $(srcdir)/gdm.conf-custom.in
- 	sed	-e 's,[@]GDM_DEFAULTS_CONF[@],$(GDM_DEFAULTS_CONF),g' \
- 		<$(srcdir)/gdm.conf-custom.in >gdm.conf-custom
- 
- dbusconfdir = $(DBUS_SYS_DIR)
- dbusconf_in_files = gdm.conf.in
- dbusconf_DATA = $(dbusconf_in_files:.conf.in=.conf)
- 
-+EXTRA_DIST += com.redhat.AccountsServiceUser.System.xml
++accountsservice_system_user_dbus_gen = gnome.gdbus_codegen('com.redhat.AccountsServiceUser.System',
++  'com.redhat.AccountsServiceUser.System.xml',
++  namespace: 'Gdm',
++  interface_prefix: 'com.redhat',
++  autocleanup: 'all',
++)
 +
- @INTLTOOL_SCHEMAS_RULE@
- @INTLTOOL_XML_NOMERGE_RULE@
+ gdm_session_enums = gnome.mkenums('gdm-session-enum-types',
+   h_template: 'gdm-session-enum-types.h.in',
+   c_template: 'gdm-session-enum-types.c.in',
+   sources: 'gdm-session.h',
+ )
+ gdm_session_worker_enums = gnome.mkenums('gdm-session-worker-enum-types',
+   h_template: 'gdm-session-worker-enum-types.h.in',
+   c_template: 'gdm-session-worker-enum-types.c.in',
+   sources: 'gdm-session-worker.h',
+ )
  
- # dconf database and profile
- dconf_db_files = \
- 	dconf/defaults/00-upstream-settings		\
- 	dconf/defaults/locks/00-upstream-settings-locks
+ # Daemons deps
+ gdm_daemon_deps = [
+   libgdmcommon_dep,
+   accountsservice_dep,
+   gobject_dep,
+   gio_dep,
+   gio_unix_dep,
+   libpam_dep,
+   x_deps,
+   xcb_dep,
+ ]
  
- dconfdbdir = $(pkgdatadir)
- dconfdb_DATA = greeter-dconf-defaults
- greeter-dconf-defaults: $(dconf_db_files)
- 	$(AM_V_GEN) dconf compile $@ $(srcdir)/dconf/defaults
+ if xdmcp_dep.found() and get_option('tcp-wrappers')
+   gdm_daemon_deps += libwrap_dep
+ endif
  
- dconfprofiledir = $(DATADIR)/dconf/profile
- dconfprofile_DATA = dconf/gdm
+ # test-session-client
+ test_session_client_src = [
+   'test-session-client.c',
+   session_dbus_gen,
+   manager_dbus_gen,
+ ]
  
- gsettings_SCHEMAS = org.gnome.login-screen.gschema.xml
- @GSETTINGS_RULES@
+ test_session_client = executable('test-session-client',
+   test_session_client_src,
+   dependencies: gdm_daemon_deps,
+   include_directories: config_h_dir,
+ )
  
- schemasdir = $(pkgdatadir)
- schemas_in_files = gdm.schemas.in
- schemas_DATA = $(schemas_in_files:.schemas.in=.schemas)
+ # Session worker
+ gdm_session_worker_src = [
+   'session-worker-main.c',
+   'gdm-session.c',
+   'gdm-session-settings.c',
+   'gdm-session-auditor.c',
+   'gdm-session-record.c',
+   'gdm-session-worker.c',
+   'gdm-session-worker-job.c',
+   'gdm-session-worker-common.c',
+   'gdm-dbus-util.c',
+   dbus_gen,
+   session_dbus_gen,
+   session_worker_dbus_gen,
++  accountsservice_system_user_dbus_gen,
+   gdm_session_enums,
+   gdm_session_worker_enums,
+ ]
  
- gdm.schemas.in: $(srcdir)/gdm.schemas.in.in
- 	sed	-e 's,[@]GDMPREFETCHCMD[@],$(GDMPREFETCHCMD),g' \
- 		-e 's,[@]GDM_CUSTOM_CONF[@],$(GDM_CUSTOM_CONF),g' \
- 		-e 's,[@]GDM_USER_PATH[@],$(GDM_USER_PATH),g' \
- 		-e 's,[@]GDM_USERNAME[@],$(GDM_USERNAME),g' \
- 		-e 's,[@]GDM_GROUPNAME[@],$(GDM_GROUPNAME),g' \
- 		-e 's,[@]HALT_COMMAND[@],$(HALT_COMMAND),g' \
-diff --git a/data/com.redhat.AccountsServiceUser.System.xml b/data/com.redhat.AccountsServiceUser.System.xml
-new file mode 100644
-index 000000000..67f5f302c
---- /dev/null
-+++ b/data/com.redhat.AccountsServiceUser.System.xml
-@@ -0,0 +1,10 @@
-+<node>
-+  <interface name="com.redhat.AccountsServiceUser.System">
-+
-+    <annotation name="org.freedesktop.Accounts.VendorExtension" value="true"/>
-+
-+    <property name="id" type="s" access="readwrite"/>
-+    <property name="version-id" type="s" access="readwrite"/>
-+
-+  </interface>
-+</node>
+ gdm_session_worker_deps = [
+   gdm_daemon_deps,
+ ]
+ 
+ gdm_session_worker_includes = [
+   config_h_dir,
+ ]
+ 
+ if pam_extensions_supported
+   gdm_session_worker_src += '../pam-extensions/gdm-pam-extensions.h'
+   gdm_session_worker_includes += pam_extensions_inc
+ endif
+ 
+ if libaudit_dep.found()
+   gdm_session_worker_deps += libaudit_dep
+ 
+   gdm_session_worker_src += [
+     'gdm-session-linux-auditor.c',
+   ]
+ endif
+ 
+ if have_adt
+   gdm_session_worker_src += 'gdm-session-solaris-auditor.c'
+ endif
+ 
+ gdm_session_worker = executable('gdm-session-worker',
 -- 
-2.17.1
+2.31.1
 

@@ -1,7 +1,7 @@
-From c673a7dd781da5ae0d64e13eb83c17e130231931 Mon Sep 17 00:00:00 2001
+From 234fdc6e4bd4d4c19fefba27495db5bdc9642217 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Mon, 20 Aug 2018 14:30:59 -0400
-Subject: [PATCH 4/4] daemon: handle upgrades from RHEL 7
+Subject: [PATCH 4/5] daemon: handle upgrades from RHEL 7
 
 RHEL 7 users need to stay on X if they were using X,
 and they need to stay on gnome-classic if they were using
@@ -15,7 +15,7 @@ try to get the right settings.
  1 file changed, 19 insertions(+)
 
 diff --git a/daemon/gdm-session-settings.c b/daemon/gdm-session-settings.c
-index 921e4d501..0ce2e7de2 100644
+index 5bcfdc14f..a7eaa8b2f 100644
 --- a/daemon/gdm-session-settings.c
 +++ b/daemon/gdm-session-settings.c
 @@ -270,95 +270,114 @@ gdm_session_settings_get_property (GObject    *object,
@@ -134,5 +134,5 @@ index 921e4d501..0ce2e7de2 100644
                                                        settings);
          }
 -- 
-2.17.1
+2.31.1
 

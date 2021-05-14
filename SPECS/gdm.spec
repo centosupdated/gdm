@@ -7,135 +7,64 @@
 %define desktop_file_utils_version 0.2.90
 %define nss_version 3.11.1
 
+%global tarball_version %%(echo %{version} | tr '~' '.')
+
 Name: gdm
 Epoch: 1
-Version: 3.28.3
-Release: 39%{?dist}
+Version: 40.0
+Release: 1%{?dist}
 Summary: The GNOME Display Manager
 
 License: GPLv2+
 URL: https://wiki.gnome.org/Projects/GDM
-Source0: http://download.gnome.org/sources/gdm/3.28/gdm-%{version}.tar.xz
+Source0: http://download.gnome.org/sources/gdm/40/gdm-%{version}.tar.xz
 Source1: org.gnome.login-screen.gschema.override
-Patch00001: 0001-Honor-initial-setup-being-disabled-by-distro-install.patch
 
-Patch10001: 0001-utils-add-new-gdm-disable-wayland-binary.patch
+# Race fix
+Patch40001: 0001-display-Handle-failure-before-display-registration.patch
 
-Patch20001: 0001-display-access-file-drop-unused-function.patch
+# Don't bother building gdm-screenshot, nothing uses it
+Patch50001: 0001-utils-Drop-gdm-screenshot.patch
 
-Patch30001: 0001-data-disable-wayland-for-proprietary-nvidia-machines.patch
-Patch30002: 0001-data-disable-wayland-on-server-chips-and-dual-gpu-se.patch
-Patch30003: 0001-data-enable-wayland-on-cirrus.patch
-Patch30004: 0001-data-only-disable-wayland-on-passthrough-virt-setups.patch
+# Questionable feature to support logging in over multiple XDMCP consoles at the same time
+Patch60001: 0001-manager-allow-multiple-xdmcp-logins-for-the-same-use.patch
+Patch60002: 0002-gdm-x-session-run-session-bus-on-non-seat0-seats.patch
+Patch60003: 0003-session-ensure-login-screen-over-XDMCP-connects-to-i.patch
 
-Patch40001: 0001-local-display-factory-pause-for-a-few-seconds-before.patch
+# Upstream change that's moderately risky so revert it
+Patch70001: 0001-Revert-gdm-wayland-x-session-don-t-overwrite-user-en.patch
 
-Patch60001: 0001-session-ensure-login-screen-over-XDMCP-connects-to-i.patch
+# Non-upstreamable workarounds
+Patch66610001: 0001-local-display-factory-pause-for-a-few-seconds-before.patch
+Patch66620001: 0001-data-reap-gdm-sessions-on-shutdown.patch
 
-Patch70001: 0001-worker-don-t-load-user-settings-for-program-sessions.patch
-Patch70002: 0002-session-support-new-accountsservice-Session-and-Sess.patch
-Patch70003: 0003-daemon-save-os-release-in-accountsservice.patch
-Patch70004: 0004-daemon-handle-upgrades-from-RHEL-7.patch
+# Non-upstreamable integration patches
+Patch99910001: 0001-Honor-initial-setup-being-disabled-by-distro-install.patch
 
-Patch80001: 0001-session-worker-expose-worker-state-enum-to-type-syst.patch
-Patch80002: 0002-session-worker-kill-user-sessions-when-stop-gdm-serv.patch
-Patch80003: 0003-session-worker-uninitialize-pam-if-worker-is-killed.patch
-Patch80004: 0004-data-reap-gdm-sessions-on-shutdown.patch
+Patch99920001: 0001-worker-don-t-load-user-settings-for-program-sessions.patch
+Patch99920002: 0002-session-support-new-accountsservice-Session-and-Sess.patch
+Patch99920003: 0003-daemon-save-os-release-in-accountsservice.patch
+Patch99920004: 0004-daemon-handle-upgrades-from-RHEL-7.patch
+Patch99920005: 0005-daemon-fix-wayland-detection-when-deciding-to-bypass.patch
 
-# CVE-2019-3825
-Patch90001: 0001-manager-don-t-kill-timed-login-session-immediately-a.patch
-Patch90002: 0002-manager-session-Add-some-debugging-around-starting-r.patch
-Patch90003: 0003-session-Don-t-allow-greeter-operations-on-an-running.patch
-Patch90004: 0004-GdmManager-Don-t-perform-timed-login-if-session-gets.patch
+Patch99930001: 0001-data-add-system-dconf-databases-to-gdm-profile.patch
 
-Patch100001: 0001-manager-allow-multiple-xdmcp-logins-for-the-same-use.patch
-Patch100002: 0002-gdm-x-session-run-session-bus-on-non-seat0-seats.patch
+Patch99940001: 0001-data-disable-wayland-on-certain-hardware.patch
 
-Patch110001: 0001-display-ask-accountservice-if-there-are-users-rather.patch
-
-Patch120001: 0001-daemon-fix-wayland-detection-when-deciding-to-bypass.patch
-
-# This truckload of patches reworks how VT allocation is done, and makes sure
-# the login screen is killed after login
-# https://bugzilla.redhat.com/show_bug.cgi?id=1618481
-Patch200001: 0001-display-factory-avoid-removing-a-display-from-store-.patch
-Patch200002: 0002-local-display-factory-Add-gdm_local_display_factory_.patch
-Patch200003: 0003-local-display-factory-Use-correct-session-type-for-n.patch
-Patch200004: 0004-manager-make-get_login_window_session_id-fail-if-no-.patch
-Patch200005: 0005-manager-avoid-leaking-session_id.patch
-Patch200006: 0006-manager-gracefully-handle-the-case-of-no-session-for.patch
-Patch200007: 0007-common-dedupe-gdm_get_login_window_session_id.patch
-Patch200008: 0008-common-dedupe-activate_session_id.patch
-Patch200009: 0009-manager-plug-leak-in-maybe_activate_other_session.patch
-Patch200010: 0010-manager-start-login-screen-if-old-one-is-finished.patch
-Patch200011: 0011-manager-don-t-bail-if-session-disappears-out-from-un.patch
-Patch200012: 0012-daemon-try-harder-to-get-to-a-login-screen-at-logout.patch
-Patch200013: 0013-local-display-factory-ensure-non-seat0-codepath-does.patch
-Patch200014: 0014-daemon-kill-and-restart-greeter-on-demand-under-wayl.patch
-Patch200015: 0015-local-display-factory-add-more-debug-messages-to-new.patch
-Patch200016: 0016-local-display-factory-don-t-start-two-greeters-at-st.patch
-Patch200017: 0017-session-worker-don-t-switch-VTs-if-we-re-already-on-.patch
-Patch200018: 0018-session-worker-fix-current-vt-detection-short-circui.patch
-Patch200019: 0019-local-display-factory-don-t-jump-to-failed-display.patch
-Patch200020: 0020-local-display-factory-add-some-more-debug-statements.patch
-Patch200021: 0021-local-display-factory-ignore-spurios-SeatNew-signal-.patch
-Patch200022: 0022-common-remove-unnecessary-free.patch
-Patch200023: 0023-common-don-t-bail-if-session-disappears-out-from-und.patch
-Patch200024: 0024-manager-better-logind-handling.patch
-Patch200025: 0025-session-worker-clear-VT-before-jumping-to-it.patch
-Patch200026: 0026-manager-don-t-set-ran_once-after-running-initial-set.patch
-Patch200027: 0027-manager-start-initial-setup-right-away.patch
-Patch200028: 0028-gdm-wayland-session-gdm-x-session-register-after-del.patch
-Patch200029: 0029-local-display-factory-defer-killing-greeter-until-ne.patch
-Patch200030: 0030-daemon-Move-the-waiting-the-session-to-have-taken-ov.patch
-Patch200031: 0031-local-display-factory-don-t-autoreap-initial-setup.patch
-Patch200032: 0032-manager-rework-how-autologin-is-figured-out.patch
-Patch200033: 0033-manager-correct-display-confusion.patch
-Patch200034: 0034-manager-don-t-run-autologin-display-on-tty1.patch
-Patch200035: 0035-local-display-factory-Remove-initial-VT-is-in-use-ch.patch
-Patch200036: 0036-local-display-factory-Remove-same-VT-so-don-t-switch.patch
-Patch200037: 0037-local-display-factory-handle-reviving-displays-that-.patch
-Patch200038: 0038-manager-don-t-kill-initial-setup-before-starting-use.patch
-Patch200039: 0039-manager-do-initial-setup-post-work-in-manager-code.patch
-Patch200040: 0040-display-store-make-foreach-ignore-callback-return-va.patch
-Patch200041: 0041-xdmcp-display-factory-don-t-return-value-from-foreac.patch
-Patch200042: 0042-GdmLocalDisplayFactory-Store-VT-number-not-tty-ident.patch
-Patch200043: 0043-gdm-session-worker-Drop-login_vt-assuming-it-is-GDM_.patch
-Patch200044: 0044-session-worker-ensure-initial-vt-is-never-picked-for.patch
-Patch200045: 0045-local-display-factory-Always-force-login-screen-to-V.patch
-Patch200046: 0046-gdm-x-session-tell-x-server-to-not-vt-switch.patch
-Patch200047: 0047-local-display-factory-kill-X-on-login-just-like-wayl.patch
-Patch200048: 0048-manager-don-t-kill-initial-setup-right-away-with-Xor.patch
-Patch200049: 0049-GdmManager-GdmDisplay-Add-RegisterSession-method.patch
-Patch200050: 0050-Allow-sessions-to-register-with-GDM.patch
-Patch200051: 0051-display-Handle-failure-before-display-registration.patch
-
-# CVE-2020-16125
-Patch210001: 0001-display-Exit-with-failure-if-loading-existing-users-.patch
-
-# CVE-2020-27837
-Patch220001: 0001-session-worker-Don-t-switch-back-VTs-until-session-i.patch
-
-Patch300001: 0001-manager-Don-t-leak-session-objects.patch
-Patch300002: 0002-session-Don-t-leak-remote-greeter-interface.patch
-Patch300003: 0003-xdmcp-display-factory-Clear-launch-environment-when-.patch
-
-Patch900001: 0001-data-add-system-dconf-databases-to-gdm-profile.patch
-
-BuildRequires: pam-devel >= 0:%{pam_version}
+BuildRequires: accountsservice-devel
+BuildRequires: audit-libs-devel >= %{libauditver}
+BuildRequires: dconf
 BuildRequires: desktop-file-utils >= %{desktop_file_utils_version}
-BuildRequires: libtool automake autoconf
-BuildRequires: libattr-devel
-BuildRequires: gettext
+BuildRequires: gettext-devel
 BuildRequires: git
+BuildRequires: keyutils-libs-devel
+BuildRequires: libXdmcp-devel
+BuildRequires: libattr-devel
 BuildRequires: libdmx-devel
 BuildRequires: audit-libs-devel >= %{libauditver}
-BuildRequires: autoconf automake libtool
-BuildRequires: intltool
-%ifnarch s390 s390x ppc ppc64
-BuildRequires: xorg-x11-server-Xorg
-%endif
+BuildRequires: meson
 BuildRequires: nss-devel >= %{nss_version}
+BuildRequires: pam-devel >= 0:%{pam_version}
 BuildRequires: pkgconfig(accountsservice) >= 0.6.3
 BuildRequires: pkgconfig(check)
 BuildRequires: pkgconfig(gobject-introspection-1.0)
@@ -149,10 +78,15 @@ BuildRequires: pkgconfig(systemd)
 BuildRequires: pkgconfig(x11)
 BuildRequires: pkgconfig(xau)
 BuildRequires: pkgconfig(xorg-server)
-BuildRequires: libXdmcp-devel
+BuildRequires: plymouth-devel
 BuildRequires: systemd
-BuildRequires: keyutils-libs-devel
-BuildRequires: dconf
+BuildRequires: systemd-devel
+BuildRequires: which
+%ifnarch s390 s390x ppc ppc64
+BuildRequires: xorg-x11-server-Xorg
+%endif
+BuildRequires: xorg-x11-server-devel
+BuildRequires: yelp-tools
 
 Requires(pre):    /usr/sbin/useradd
 %{?systemd_requires}
@@ -180,6 +114,10 @@ Requires: xorg-x11-server-utils
 Requires: xorg-x11-xinit
 Recommends: xorg-x11-server-Xorg
 Conflicts: xorg-x11-server-Xorg < 1.20.8-4
+
+# Until the greeter gets dynamic user support, it can't
+# use a user bus
+Requires: /usr/bin/dbus-run-session
 
 Obsoletes: gdm-libs < 1:3.12.0-3
 Provides: gdm-libs%{?_isa} = %{epoch}:%{version}-%{release}
@@ -228,33 +166,22 @@ GDM specific authentication features.
 %prep
 %autosetup -S git
 
-autoreconf -i -f
-intltoolize -f
-
 %build
-
-%configure --with-pam-prefix=%{_sysconfdir} \
-           --with-run-dir=/run/gdm \
-           --with-default-path=/usr/local/bin:/usr/local/sbin:/usr/bin:/usr/sbin \
-           --enable-split-authentication \
-           --enable-profiling      \
-           --enable-console-helper \
-           --with-plymouth \
-           --with-selinux
-
-# drop unneeded direct library deps with --as-needed
-# libtool doesn't make this easy, so we do it the hard way
-sed -i -e 's/ -shared / -Wl,-O1,--as-needed\0 /g' -e 's/    if test "$export_dynamic" = yes && test -n "$export_dynamic_flag_spec"; then/      func_append compile_command " -Wl,-O1,--as-needed"\n      func_append finalize_command " -Wl,-O1,--as-needed"\n\0/' libtool
-
-%make_build
-
+%meson -Dpam-prefix=%{_sysconfdir} \
+       -Drun-dir=/run/gdm \
+       -Dudev-dir=%{_udevrulesdir} \
+       -Ddefault-path=/usr/local/bin:/usr/local/sbin:/usr/bin:/usr/sbin \
+       -Dprofiling=true \
+       -Dplymouth=enabled \
+       -Dselinux=enabled
+%meson_build
 
 %install
 mkdir -p %{buildroot}%{_sysconfdir}/gdm/Init
 mkdir -p %{buildroot}%{_sysconfdir}/gdm/PreSession
 mkdir -p %{buildroot}%{_sysconfdir}/gdm/PostSession
 
-%make_install
+%meson_install
 
 install -p -m644 -D %{SOURCE5} %{buildroot}%{_localstatedir}/lib/gdm/.config/pulse/default.pa
 
@@ -265,6 +192,9 @@ cp -a %{SOURCE1} %{buildroot}%{_datadir}/glib-2.0/schemas
 
 # docs go elsewhere
 rm -rf %{buildroot}/%{_prefix}/doc
+
+# we're not doing user sessions in rhel 8
+rm -rf %{buildroot}%{_prefix}/lib/systemd/user
 
 # create log dir
 mkdir -p %{buildroot}/var/log/gdm
@@ -277,10 +207,11 @@ mkdir -p %{buildroot}/run/gdm
 
 mkdir -p %{buildroot}%{_sysconfdir}/dconf/db/gdm.d/locks
 
-rm -f %{buildroot}%{_bindir}/gdm-screenshot
-
-find %{buildroot} -name '*.a' -delete
-find %{buildroot} -name '*.la' -delete
+cat << EOF > %{buildroot}%{_libexecdir}/gdm-disable-wayland
+#!/bin/sh
+%{_libexecdir}/gdm-runtime-config set daemon WaylandEnable false
+EOF
+chmod a+x %{buildroot}%{_libexecdir}/gdm-disable-wayland
 
 %find_lang gdm --with-gnome
 
@@ -351,7 +282,7 @@ fi
 %systemd_postun gdm.service
 
 %files -f gdm.lang
-%doc AUTHORS NEWS README
+%doc AUTHORS NEWS README.md
 %license COPYING
 %dir %{_sysconfdir}/gdm
 %config(noreplace) %{_sysconfdir}/gdm/custom.conf
@@ -371,10 +302,10 @@ fi
 %dir %{_sysconfdir}/gdm/PostLogin
 %dir %{_sysconfdir}/dconf/db/gdm.d
 %dir %{_sysconfdir}/dconf/db/gdm.d/locks
-%{_datadir}/pixmaps/*.png
 %{_datadir}/glib-2.0/schemas/org.gnome.login-screen.gschema.xml
 %{_datadir}/glib-2.0/schemas/org.gnome.login-screen.gschema.override
 %{_libexecdir}/gdm-disable-wayland
+%{_libexecdir}/gdm-runtime-config
 %{_libexecdir}/gdm-host-chooser
 %{_libexecdir}/gdm-session-worker
 %{_libexecdir}/gdm-simple-chooser
@@ -403,8 +334,6 @@ fi
 %attr(0700, gdm, gdm) %dir %{_localstatedir}/lib/gdm/.config/pulse
 %attr(0600, gdm, gdm) %{_localstatedir}/lib/gdm/.config/pulse/default.pa
 %attr(0711, root, gdm) %dir /run/gdm
-%attr(1755, root, gdm) %dir %{_localstatedir}/cache/gdm
-%{_datadir}/icons/hicolor/*/*/*.png
 %config %{_sysconfdir}/pam.d/gdm-pin
 %config %{_sysconfdir}/pam.d/gdm-smartcard
 %config %{_sysconfdir}/pam.d/gdm-fingerprint
@@ -425,6 +354,10 @@ fi
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
+* Wed May 05 2021 Ray Strode <rstrode@redhat.com> - 40.0-1
+- Rebase to 40.0
+  Resolves: #1909300
+
 * Wed Jan 27 2021 Ray Strode <rstrode@redhat.com> - 3.28.3-39
 - Ensure login screen display server is is killed at log in
 - Pull in fixes for two security issues

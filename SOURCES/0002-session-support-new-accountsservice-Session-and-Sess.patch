@@ -1,7 +1,7 @@
-From e625a214d531635db1e48b2dc51ed0e09ef8005b Mon Sep 17 00:00:00 2001
+From 83cdeb662961f8910e79c56f38d9e5e296ac93be Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Tue, 14 Aug 2018 14:52:41 -0400
-Subject: [PATCH 2/4] session: support new accountsservice Session and
+Subject: [PATCH 2/5] session: support new accountsservice Session and
  SessionType props
 
 At the moment the user's session is stored in a property called
@@ -12,15 +12,15 @@ a related "SessionType" property to replace "XSession".
 
 This commit switches GDM over to use the new properties.
 ---
- daemon/gdm-session-settings.c | 61 ++++++++++++++++++++++++---
+ daemon/gdm-session-settings.c | 61 ++++++++++++++++++++++--
  daemon/gdm-session-settings.h |  3 ++
- daemon/gdm-session-worker.c   | 28 +++++++++++++
+ daemon/gdm-session-worker.c   | 28 +++++++++++
  daemon/gdm-session-worker.xml |  3 ++
- daemon/gdm-session.c          | 78 ++++++++++++++++++++++++++---------
- 5 files changed, 148 insertions(+), 25 deletions(-)
+ daemon/gdm-session.c          | 87 +++++++++++++++++++++++++----------
+ 5 files changed, 153 insertions(+), 29 deletions(-)
 
 diff --git a/daemon/gdm-session-settings.c b/daemon/gdm-session-settings.c
-index 933f095bc..8463fad32 100644
+index 484a3b5b4..5b64cb65b 100644
 --- a/daemon/gdm-session-settings.c
 +++ b/daemon/gdm-session-settings.c
 @@ -12,114 +12,121 @@
@@ -79,7 +79,9 @@ index 933f095bc..8463fad32 100644
          PROP_IS_LOADED
  };
  
- G_DEFINE_TYPE (GdmSessionSettings, gdm_session_settings, G_TYPE_OBJECT)
+ G_DEFINE_TYPE_WITH_PRIVATE (GdmSessionSettings,
+                             gdm_session_settings,
+                             G_TYPE_OBJECT)
  
  static void
  gdm_session_settings_class_init (GdmSessionSettingsClass *settings_class)
@@ -91,8 +93,6 @@ index 933f095bc..8463fad32 100644
          object_class->finalize = gdm_session_settings_finalize;
  
          gdm_session_settings_class_install_properties (settings_class);
- 
-         g_type_class_add_private (settings_class, sizeof (GdmSessionSettingsPrivate));
  }
  
  static void
@@ -107,7 +107,7 @@ index 933f095bc..8463fad32 100644
  
          param_spec = g_param_spec_string ("session-name", "Session Name",
                                          "The name of the session",
-                                         NULL, G_PARAM_READWRITE);
+                                         NULL, G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
          g_object_class_install_property (object_class, PROP_SESSION_NAME, param_spec);
  
 +        param_spec = g_param_spec_string ("session-type", "Session Type",
@@ -118,11 +118,11 @@ index 933f095bc..8463fad32 100644
          param_spec = g_param_spec_string ("language-name", "Language Name",
                                          "The name of the language",
                                          NULL,
-                                        G_PARAM_READWRITE | G_PARAM_CONSTRUCT_ONLY);
+                                        G_PARAM_READWRITE | G_PARAM_CONSTRUCT_ONLY | G_PARAM_STATIC_STRINGS);
          g_object_class_install_property (object_class, PROP_LANGUAGE_NAME, param_spec);
  
          param_spec = g_param_spec_boolean ("is-loaded", NULL, NULL,
-                                            FALSE, G_PARAM_READABLE);
+                                            FALSE, G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
          g_object_class_install_property (object_class, PROP_IS_LOADED, param_spec);
  }
  
@@ -454,10 +454,10 @@ index 20946bff1..db38ffc72 100644
  G_END_DECLS
  #endif /* GDM_SESSION_SETTINGS_H */
 diff --git a/daemon/gdm-session-worker.c b/daemon/gdm-session-worker.c
-index e79073996..ae86d28ac 100644
+index 88fe36c16..c1201b704 100644
 --- a/daemon/gdm-session-worker.c
 +++ b/daemon/gdm-session-worker.c
-@@ -2539,60 +2539,74 @@ gdm_session_worker_handle_set_language_name (GdmDBusWorker         *object,
+@@ -2664,60 +2664,74 @@ gdm_session_worker_handle_set_language_name (GdmDBusWorker         *object,
          gdm_dbus_worker_complete_set_language_name (object, invocation);
          return TRUE;
  }
@@ -532,7 +532,7 @@ index e79073996..ae86d28ac 100644
  static void
  do_authenticate (GdmSessionWorker *worker)
  {
-@@ -3001,158 +3015,172 @@ gdm_session_worker_handle_initialize (GdmDBusWorker         *object,
+@@ -3127,158 +3141,172 @@ gdm_session_worker_handle_initialize (GdmDBusWorker         *object,
                  } else if (g_strcmp0 (key, "x11-authority-file") == 0) {
                          worker->priv->x11_authority_file = g_variant_dup_string (value, NULL);
                  } else if (g_strcmp0 (key, "console") == 0) {
@@ -754,12 +754,10 @@ index 4280fe095..a215779c8 100644
    </interface>
  </node>
 diff --git a/daemon/gdm-session.c b/daemon/gdm-session.c
-index 19d26c92e..e6640aac7 100644
+index d95cef905..2d471ec46 100644
 --- a/daemon/gdm-session.c
 +++ b/daemon/gdm-session.c
-@@ -59,60 +59,61 @@
- 
- #define GDM_SESSION_DBUS_ERROR_CANCEL "org.gnome.DisplayManager.Session.Error.Cancel"
+@@ -61,60 +61,61 @@
  #define GDM_SESSION_DBUS_OBJECT_PATH "/org/gnome/DisplayManager/Session"
  
  #define GDM_WORKER_DBUS_PATH "/org/gnome/DisplayManager/Worker"
@@ -782,8 +780,10 @@ index 19d26c92e..e6640aac7 100644
          GPid                   reauth_pid_of_caller;
  } GdmSessionConversation;
  
- struct _GdmSessionPrivate
+ struct _GdmSession
  {
+         GObject              parent;
+ 
          /* per open scope */
          char                *selected_program;
          char                *selected_session;
@@ -819,20 +819,20 @@ index 19d26c92e..e6640aac7 100644
          char                *display_name;
          char                *display_hostname;
          char                *display_device;
-@@ -312,295 +313,310 @@ on_establish_credentials_cb (GdmDBusWorker *proxy,
+@@ -319,312 +320,328 @@ on_establish_credentials_cb (GdmDBusWorker *proxy,
                  return;
  
          self = g_object_ref (conversation->session);
          service_name = g_strdup (conversation->service_name);
  
          if (worked) {
-                 if (self->priv->user_verifier_interface != NULL) {
-                         gdm_dbus_user_verifier_emit_verification_complete (self->priv->user_verifier_interface,
+                 if (self->user_verifier_interface != NULL) {
+                         gdm_dbus_user_verifier_emit_verification_complete (self->user_verifier_interface,
                                                                             service_name);
                          g_signal_emit (self, signals[VERIFICATION_COMPLETE], 0, service_name);
                  }
  
-                 switch (self->priv->verification_mode) {
+                 switch (self->verification_mode) {
                  case GDM_SESSION_VERIFICATION_MODE_LOGIN:
                  case GDM_SESSION_VERIFICATION_MODE_CHOOSER:
                          gdm_session_open_session (self, service_name);
@@ -856,6 +856,8 @@ index 19d26c92e..e6640aac7 100644
  {
          GArray *search_array = NULL;
          char **search_dirs;
+         int i;
+         const gchar * const *system_data_dirs = g_get_system_data_dirs ();
  
          static const char *x_search_dirs[] = {
                  "/etc/X11/sessions/",
@@ -868,16 +870,36 @@ index 19d26c92e..e6640aac7 100644
  
          search_array = g_array_new (TRUE, TRUE, sizeof (char *));
  
+-        for (i = 0; system_data_dirs[i]; i++) {
+-                gchar *dir = g_build_filename (system_data_dirs[i], "xsessions", NULL);
+-                g_array_append_val (search_array, dir);
+-        }
++        if (type == NULL || strcmp (type, "x11") == 0) {
++                for (i = 0; system_data_dirs[i]; i++) {
++                        gchar *dir = g_build_filename (system_data_dirs[i], "xsessions", NULL);
++                        g_array_append_val (search_array, dir);
++                }
+ 
 -        g_array_append_vals (search_array, x_search_dirs, G_N_ELEMENTS (x_search_dirs));
-+        if (type == NULL || strcmp (type, "x11") == 0)
-+            g_array_append_vals (search_array, x_search_dirs, G_N_ELEMENTS (x_search_dirs));
++                g_array_append_vals (search_array, x_search_dirs, G_N_ELEMENTS (x_search_dirs));
++        }
  
  #ifdef ENABLE_WAYLAND_SUPPORT
--        if (!self->priv->ignore_wayland) {
-+        if ((!self->priv->ignore_wayland && type == NULL) || g_strcmp0 (type, "wayland") == 0) {
+-        if (!self->ignore_wayland) {
++        if ((!self->ignore_wayland && type == NULL) || g_strcmp0 (type, "wayland") == 0) {
  #ifdef ENABLE_USER_DISPLAY_SERVER
                  g_array_prepend_val (search_array, wayland_search_dir);
+ 
+                 for (i = 0; system_data_dirs[i]; i++) {
+                         gchar *dir = g_build_filename (system_data_dirs[i], "wayland-sessions", NULL);
+                         g_array_insert_val (search_array, i, dir);
+                 }
  #else
+                 for (i = 0; system_data_dirs[i]; i++) {
+                         gchar *dir = g_build_filename (system_data_dirs[i], "wayland-sessions", NULL);
+                         g_array_append_val (search_array, dir);
+                 }
+ 
                  g_array_append_val (search_array, wayland_search_dir);
  #endif
          }
@@ -961,7 +983,7 @@ index 19d26c92e..e6640aac7 100644
                  *command = NULL;
          }
  
-+        if (self->priv->ignore_wayland && g_strcmp0 (type, "wayland") == 0) {
++        if (self->ignore_wayland && g_strcmp0 (type, "wayland") == 0) {
 +                g_debug ("GdmSession: ignoring wayland session command request for file '%s'",
 +                         file);
 +                goto out;
@@ -1046,11 +1068,11 @@ index 19d26c92e..e6640aac7 100644
  {
      const char *default_language;
  
-     if (self->priv->saved_language != NULL) {
-             return self->priv->saved_language;
+     if (self->saved_language != NULL) {
+             return self->saved_language;
      }
  
-     default_language = g_hash_table_lookup (self->priv->environment,
+     default_language = g_hash_table_lookup (self->environment,
                                              "LANG");
  
      if (default_language != NULL) {
@@ -1069,10 +1091,10 @@ index 19d26c92e..e6640aac7 100644
          GSequence      *sessions;
          GSequenceIter  *session;
  
-         if (self->priv->fallback_session_name != NULL) {
+         if (self->fallback_session_name != NULL) {
                  /* verify that the cached version still exists */
--                if (get_session_command_for_name (self, self->priv->fallback_session_name, NULL)) {
-+                if (get_session_command_for_name (self, self->priv->fallback_session_name, NULL, NULL)) {
+-                if (get_session_command_for_name (self, self->fallback_session_name, NULL)) {
++                if (get_session_command_for_name (self, self->fallback_session_name, NULL, NULL)) {
                          goto out;
                  }
          }
@@ -1080,8 +1102,8 @@ index 19d26c92e..e6640aac7 100644
          name = g_strdup ("gnome");
 -        if (get_session_command_for_name (self, name, NULL)) {
 +        if (get_session_command_for_name (self, name, NULL, NULL)) {
-                 g_free (self->priv->fallback_session_name);
-                 self->priv->fallback_session_name = name;
+                 g_free (self->fallback_session_name);
+                 self->fallback_session_name = name;
                  goto out;
          }
          g_free (name);
@@ -1136,27 +1158,24 @@ index 19d26c92e..e6640aac7 100644
                 session = g_sequence_iter_next (session);
          } while (!g_sequence_iter_is_end (session));
  
-         g_free (self->priv->fallback_session_name);
-         self->priv->fallback_session_name = g_strdup (name);
+         g_free (self->fallback_session_name);
+         self->fallback_session_name = g_strdup (name);
  
          g_sequence_free (sessions);
  
   out:
-         return self->priv->fallback_session_name;
-@@ -616,60 +632,63 @@ get_default_session_name (GdmSession *self)
-         return get_fallback_session_name (self);
- }
- 
+         return self->fallback_session_name;
+@@ -643,60 +660,63 @@ get_default_session_name (GdmSession *self)
  static void
  gdm_session_defaults_changed (GdmSession *self)
  {
  
          update_session_type (self);
  
-         if (self->priv->greeter_interface != NULL) {
-                 gdm_dbus_greeter_emit_default_language_name_changed (self->priv->greeter_interface,
+         if (self->greeter_interface != NULL) {
+                 gdm_dbus_greeter_emit_default_language_name_changed (self->greeter_interface,
                                                                       get_default_language_name (self));
-                 gdm_dbus_greeter_emit_default_session_name_changed (self->priv->greeter_interface,
+                 gdm_dbus_greeter_emit_default_session_name_changed (self->greeter_interface,
                                                                      get_default_session_name (self));
          }
  }
@@ -1166,19 +1185,22 @@ index 19d26c92e..e6640aac7 100644
                           const char *text)
  {
  
-         g_debug ("GdmSession: Setting user: '%s'", text);
+         g_debug ("GdmSession: selecting user '%s' for session '%s' (%p)",
+                  text,
+                  gdm_session_get_session_id (self),
+                  self);
  
-         g_free (self->priv->selected_user);
-         self->priv->selected_user = g_strdup (text);
+         g_free (self->selected_user);
+         self->selected_user = g_strdup (text);
  
-         g_free (self->priv->saved_session);
-         self->priv->saved_session = NULL;
+         g_free (self->saved_session);
+         self->saved_session = NULL;
  
-+        g_free (self->priv->saved_session_type);
-+        self->priv->saved_session_type = NULL;
++        g_free (self->saved_session_type);
++        self->saved_session_type = NULL;
 +
-         g_free (self->priv->saved_language);
-         self->priv->saved_language = NULL;
+         g_free (self->saved_language);
+         self->saved_language = NULL;
  }
  
  static void
@@ -1207,7 +1229,7 @@ index 19d26c92e..e6640aac7 100644
  
  static void
  set_pending_query (GdmSessionConversation *conversation,
-@@ -936,80 +955,91 @@ worker_on_reauthenticated (GdmDBusWorker          *worker,
+@@ -963,80 +983,91 @@ worker_on_reauthenticated (GdmDBusWorker          *worker,
          GdmSession *self = conversation->session;
          g_debug ("GdmSession: Emitting 'reauthenticated' signal ");
          g_signal_emit (self, signals[REAUTHENTICATED], 0, service_name);
@@ -1221,11 +1243,11 @@ index 19d26c92e..e6640aac7 100644
          GdmSession *self = conversation->session;
  
          if (strlen (language_name) > 0) {
-                 g_free (self->priv->saved_language);
-                 self->priv->saved_language = g_strdup (language_name);
+                 g_free (self->saved_language);
+                 self->saved_language = g_strdup (language_name);
  
-                 if (self->priv->greeter_interface != NULL) {
-                         gdm_dbus_greeter_emit_default_language_name_changed (self->priv->greeter_interface,
+                 if (self->greeter_interface != NULL) {
+                         gdm_dbus_greeter_emit_default_language_name_changed (self->greeter_interface,
                                                                               language_name);
                  }
          }
@@ -1239,18 +1261,18 @@ index 19d26c92e..e6640aac7 100644
          GdmSession *self = conversation->session;
  
 -        if (! get_session_command_for_name (self, session_name, NULL)) {
-+        if (! get_session_command_for_name (self, session_name, self->priv->saved_session_type, NULL)) {
++        if (! get_session_command_for_name (self, session_name, self->saved_session_type, NULL)) {
                  /* ignore sessions that don't exist */
                  g_debug ("GdmSession: not using invalid .dmrc session: %s", session_name);
-                 g_free (self->priv->saved_session);
-                 self->priv->saved_session = NULL;
+                 g_free (self->saved_session);
+                 self->saved_session = NULL;
          } else if (strcmp (session_name,
                     get_default_session_name (self)) != 0) {
-                 g_free (self->priv->saved_session);
-                 self->priv->saved_session = g_strdup (session_name);
+                 g_free (self->saved_session);
+                 self->saved_session = g_strdup (session_name);
  
-                 if (self->priv->greeter_interface != NULL) {
-                         gdm_dbus_greeter_emit_default_session_name_changed (self->priv->greeter_interface,
+                 if (self->greeter_interface != NULL) {
+                         gdm_dbus_greeter_emit_default_session_name_changed (self->greeter_interface,
                                                                              session_name);
                  }
          }
@@ -1266,8 +1288,8 @@ index 19d26c92e..e6640aac7 100644
 +{
 +        GdmSession *self = conversation->session;
 +
-+        g_free (self->priv->saved_session_type);
-+        self->priv->saved_session_type = g_strdup (session_type);
++        g_free (self->saved_session_type);
++        self->saved_session_type = g_strdup (session_type);
 +}
 +
  static GdmSessionConversation *
@@ -1277,7 +1299,7 @@ index 19d26c92e..e6640aac7 100644
          GHashTableIter iter;
          gpointer key, value;
  
-         g_hash_table_iter_init (&iter, self->priv->conversations);
+         g_hash_table_iter_init (&iter, self->conversations);
          while (g_hash_table_iter_next (&iter, &key, &value)) {
                  GdmSessionConversation *conversation;
  
@@ -1300,7 +1322,7 @@ index 19d26c92e..e6640aac7 100644
          uid_t connecting_user;
  
          connecting_user = g_credentials_get_unix_user (credentials, NULL);
-@@ -1089,60 +1119,63 @@ register_worker (GdmDBusWorkerManager  *worker_manager_interface,
+@@ -1116,60 +1147,63 @@ register_worker (GdmDBusWorkerManager  *worker_manager_interface,
          g_dbus_method_invocation_return_value (invocation, NULL);
  
          conversation->worker_proxy = gdm_dbus_worker_proxy_new_sync (connection,
@@ -1344,8 +1366,8 @@ index 19d26c92e..e6640aac7 100644
          g_debug ("GdmSession: Emitting conversation-started signal");
          g_signal_emit (self, signals[CONVERSATION_STARTED], 0, conversation->service_name);
  
-         if (self->priv->user_verifier_interface != NULL) {
-                 gdm_dbus_user_verifier_emit_conversation_started (self->priv->user_verifier_interface,
+         if (self->user_verifier_interface != NULL) {
+                 gdm_dbus_user_verifier_emit_conversation_started (self->user_verifier_interface,
                                                                    conversation->service_name);
          }
  
@@ -1364,9 +1386,9 @@ index 19d26c92e..e6640aac7 100644
          g_debug ("GdmSession: Conversation started");
  
          return TRUE;
-@@ -1804,60 +1837,63 @@ static void
- free_conversation (GdmSessionConversation *conversation)
- {
+@@ -1912,60 +1946,63 @@ free_conversation (GdmSessionConversation *conversation)
+         close_conversation (conversation);
+ 
          if (conversation->job != NULL) {
                  g_warning ("Freeing conversation '%s' with active job", conversation->service_name);
          }
@@ -1428,7 +1450,7 @@ index 19d26c92e..e6640aac7 100644
          error = NULL;
          if (!g_file_get_contents (config_file, &contents, &length, &error)) {
                  g_debug ("Failed to parse '%s': %s",
-@@ -2412,83 +2448,83 @@ gdm_session_send_environment (GdmSession *self,
+@@ -2520,83 +2557,83 @@ gdm_session_send_environment (GdmSession *self,
          g_return_if_fail (GDM_IS_SESSION (self));
  
          conversation = find_conversation_by_name (self, service_name);
@@ -1442,8 +1464,8 @@ index 19d26c92e..e6640aac7 100644
  {
          /* FIXME: test the session names before we use them? */
  
-         if (self->priv->selected_session != NULL) {
-                 return self->priv->selected_session;
+         if (self->selected_session != NULL) {
+                 return self->selected_session;
          }
  
          return get_default_session_name (self);
@@ -1476,7 +1498,7 @@ index 19d26c92e..e6640aac7 100644
          GKeyFile *keyfile;
          gchar *desktop_names = NULL;
  
-         if (self->priv->selected_program != NULL) {
+         if (self->selected_program != NULL) {
                  return g_strdup ("GNOME-Greeter:GNOME");
          }
  
@@ -1509,12 +1531,12 @@ index 19d26c92e..e6640aac7 100644
          g_return_if_fail (key != NULL);
          g_return_if_fail (value != NULL);
  
-         g_hash_table_replace (self->priv->environment,
+         g_hash_table_replace (self->environment,
                                g_strdup (key),
                                g_strdup (value));
  }
  
-@@ -3008,115 +3044,117 @@ gdm_session_get_conversation_session_id (GdmSession *self,
+@@ -3165,85 +3202,87 @@ gdm_session_get_conversation_session_id (GdmSession *self,
  
          conversation = find_conversation_by_name (self, service_name);
  
@@ -1558,7 +1580,7 @@ index 19d26c92e..e6640aac7 100644
          g_debug ("GdmSession: checking if file '%s' is wayland session: %s", filename, is_wayland_session? "yes" : "no");
  
  out:
-         g_clear_pointer (&key_file, (GDestroyNotify) g_key_file_free);
+         g_clear_pointer (&key_file, g_key_file_free);
          g_free (filename);
          return is_wayland_session;
  }
@@ -1571,7 +1593,7 @@ index 19d26c92e..e6640aac7 100644
 -        gboolean is_wayland_session;
 +        gboolean is_wayland_session = FALSE;
 +
-+        if (!self->priv->ignore_wayland)
++        if (!self->ignore_wayland)
 +                is_wayland_session = gdm_session_is_wayland_session (self);
  
 -        is_wayland_session = gdm_session_is_wayland_session (self);
@@ -1581,6 +1603,38 @@ index 19d26c92e..e6640aac7 100644
                  set_session_type (self, NULL);
          }
  #endif
+ }
+ 
+ gboolean
+ gdm_session_session_registers (GdmSession *self)
+ {
+         g_autoptr(GError) error = NULL;
+         g_autoptr(GKeyFile) key_file = NULL;
+         gboolean session_registers = FALSE;
+         g_autofree char *filename = NULL;
+ 
+         g_return_val_if_fail (self != NULL, FALSE);
+         g_return_val_if_fail (GDM_IS_SESSION (self), FALSE);
+ 
+         filename = get_session_filename (self);
+ 
+         key_file = load_key_file_for_file (self, filename, NULL);
+ 
+         session_registers = g_key_file_get_boolean (key_file,
+                                                     G_KEY_FILE_DESKTOP_GROUP,
+                                                     "X-GDM-SessionRegisters",
+                                                     &error);
+         if (!session_registers &&
+             error != NULL &&
+             !g_error_matches (error, G_KEY_FILE_ERROR, G_KEY_FILE_ERROR_KEY_NOT_FOUND)) {
+@@ -3251,61 +3290,61 @@ gdm_session_session_registers (GdmSession *self)
+                 return FALSE;
+         }
+ 
+         g_debug ("GdmSession: '%s' %s self", filename,
+                  session_registers ? "registers" : "does not register");
+ 
+         return session_registers;
  }
  
  gboolean
@@ -1632,10 +1686,10 @@ index 19d26c92e..e6640aac7 100644
  gdm_session_get_display_mode (GdmSession *self)
  {
          g_debug ("GdmSession: type %s, program? %s, seat %s",
-                  self->priv->session_type,
-                  self->priv->is_program_session? "yes" : "no",
-                  self->priv->display_seat_id);
+                  self->session_type,
+                  self->is_program_session? "yes" : "no",
+                  self->display_seat_id);
  
 -- 
-2.17.1
+2.31.1
 
