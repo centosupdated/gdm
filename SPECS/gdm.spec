@@ -12,7 +12,7 @@
 Name: gdm
 Epoch: 1
 Version: 40.0
-Release: 1%{?dist}
+Release: 2%{?dist}
 Summary: The GNOME Display Manager
 
 License: GPLv2+
@@ -354,6 +354,10 @@ fi
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
+* Wed May 19 2021 Ray Strode <rstrode@redhat.com> - 40.0-2
+- Fix workaround for systemd bug that's breaking X11 fallback
+  Resolves: #1962049
+
 * Wed May 05 2021 Ray Strode <rstrode@redhat.com> - 40.0-1
 - Rebase to 40.0
   Resolves: #1909300

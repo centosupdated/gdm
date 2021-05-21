@@ -40,6 +40,11 @@ index 8a4ef06cd..8554a0442 100644
                  if (factory->num_failures > 0 || !gdm_local_display_factory_use_wayland ()) {
                          session_type = NULL;
                          g_debug ("GdmLocalDisplayFactory: New displays on seat0 will use X11 fallback");
++
++                        /* workaround logind race for now
++                         * bug 1643874
++                         */
++                        g_usleep (2 * G_USEC_PER_SEC);
                  } else {
                          g_debug ("GdmLocalDisplayFactory: New displays on seat0 will use wayland");
                  }
@@ -50,11 +55,6 @@ index 8a4ef06cd..8554a0442 100644
                  /* Force legacy X11 for all auxiliary seats */
                  seat_supports_graphics = TRUE;
                  session_type = NULL;
-+
-+                                        /* workaround logind race for now
-+                                         * bug 1643874
-+                                         */
-+                                        g_usleep (2 * G_USEC_PER_SEC);
          }
  
          /* For seat0, we have a fallback logic to still try starting it after
