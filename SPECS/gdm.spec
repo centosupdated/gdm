@@ -12,7 +12,7 @@
 Name: gdm
 Epoch: 1
 Version: 40.0
-Release: 2%{?dist}
+Release: 3%{?dist}
 Summary: The GNOME Display Manager
 
 License: GPLv2+
@@ -46,6 +46,8 @@ Patch99920002: 0002-session-support-new-accountsservice-Session-and-Sess.patch
 Patch99920003: 0003-daemon-save-os-release-in-accountsservice.patch
 Patch99920004: 0004-daemon-handle-upgrades-from-RHEL-7.patch
 Patch99920005: 0005-daemon-fix-wayland-detection-when-deciding-to-bypass.patch
+
+Patch99920006: 0001-data-Disable-network-configuration-on-login-screen.patch
 
 Patch99930001: 0001-data-add-system-dconf-databases-to-gdm-profile.patch
 
@@ -325,6 +327,7 @@ fi
 %{_datadir}/gdm/locale.alias
 %{_datadir}/gdm/gdb-cmd
 %{_datadir}/gnome-session/sessions/gnome-login.session
+%{_datadir}/polkit-1/rules.d/org.gnome.gdm.rules
 %{_libdir}/girepository-1.0/Gdm-1.0.typelib
 %{_libdir}/security/pam_gdm.so
 %{_libdir}/libgdm*.so*
@@ -354,6 +357,10 @@ fi
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
+* Tue Jun 08 2021 Florian Müllner <fmuellner@redhat.com> - 40.0-3
+- Disable network items on login screen
+  Resolves: #1935261
+
 * Wed May 19 2021 Ray Strode <rstrode@redhat.com> - 40.0-2
 - Fix workaround for systemd bug that's breaking X11 fallback
   Resolves: #1962049
