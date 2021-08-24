@@ -1,4 +1,4 @@
-From 81efb06506456a260d63b77e3dda1216041b5bb3 Mon Sep 17 00:00:00 2001
+From 874b26e3674d540df37d7f145df853bcf81e5a26 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Wed, 5 Feb 2020 15:20:48 -0500
 Subject: [PATCH 2/3] gdm-x-session: run session bus on non-seat0 seats
@@ -13,10 +13,10 @@ seats get their own session bus.
  1 file changed, 10 insertions(+), 1 deletion(-)
 
 diff --git a/daemon/gdm-session.c b/daemon/gdm-session.c
-index 5c5903a49..c891fb577 100644
+index 418240dc0..77d6b8ff0 100644
 --- a/daemon/gdm-session.c
 +++ b/daemon/gdm-session.c
-@@ -2811,119 +2811,128 @@ on_start_program_cb (GdmDBusWorker *worker,
+@@ -2822,119 +2822,128 @@ on_start_program_cb (GdmDBusWorker *worker,
          if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CLOSED) ||
              g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
                  return;
@@ -78,7 +78,7 @@ index 5c5903a49..c891fb577 100644
  
          register_session = !gdm_session_session_registers (self);
  
-+        if (g_strcmp0 (priv->display_seat_id, "seat0") != 0 && !run_launcher) {
++        if (g_strcmp0 (self->display_seat_id, "seat0") != 0 && !run_launcher) {
 +                run_separate_bus = TRUE;
 +        }
 +
@@ -147,5 +147,5 @@ index 5c5903a49..c891fb577 100644
                                                             self->selected_program);
                          }
 -- 
-2.31.1
+2.30.1
 

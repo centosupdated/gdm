@@ -1,7 +1,7 @@
-From 83cdeb662961f8910e79c56f38d9e5e296ac93be Mon Sep 17 00:00:00 2001
+From c4716129cc3042ca9fa2ab7ee420800d85ec09db Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Tue, 14 Aug 2018 14:52:41 -0400
-Subject: [PATCH 2/5] session: support new accountsservice Session and
+Subject: [PATCH 2/4] session: support new accountsservice Session and
  SessionType props
 
 At the moment the user's session is stored in a property called
@@ -305,9 +305,9 @@ index 484a3b5b4..5b64cb65b 100644
  
 -        session_name = act_user_get_x_session (settings->priv->user);
 -        g_debug ("GdmSessionSettings: saved session is %s", session_name);
-+        /* if the user doesn't have saved state, they don't have any settings worth reading */
-+        if (!act_user_get_saved (settings->priv->user))
-+                goto out;
++
++
++
 +
 +        session_type = act_user_get_session_type (settings->priv->user);
 +        session_name = act_user_get_session (settings->priv->user);
@@ -754,7 +754,7 @@ index 4280fe095..a215779c8 100644
    </interface>
  </node>
 diff --git a/daemon/gdm-session.c b/daemon/gdm-session.c
-index d95cef905..2d471ec46 100644
+index 6e6326243..73ae5cbc5 100644
 --- a/daemon/gdm-session.c
 +++ b/daemon/gdm-session.c
 @@ -61,60 +61,61 @@
@@ -819,25 +819,14 @@ index d95cef905..2d471ec46 100644
          char                *display_name;
          char                *display_hostname;
          char                *display_device;
-@@ -319,312 +320,328 @@ on_establish_credentials_cb (GdmDBusWorker *proxy,
-                 return;
- 
-         self = g_object_ref (conversation->session);
-         service_name = g_strdup (conversation->service_name);
- 
-         if (worked) {
-                 if (self->user_verifier_interface != NULL) {
-                         gdm_dbus_user_verifier_emit_verification_complete (self->user_verifier_interface,
-                                                                            service_name);
-                         g_signal_emit (self, signals[VERIFICATION_COMPLETE], 0, service_name);
-                 }
- 
-                 switch (self->verification_mode) {
-                 case GDM_SESSION_VERIFICATION_MODE_LOGIN:
-                 case GDM_SESSION_VERIFICATION_MODE_CHOOSER:
-                         gdm_session_open_session (self, service_name);
-                         break;
+@@ -328,309 +329,325 @@ on_establish_credentials_cb (GdmDBusWorker *proxy,
                  case GDM_SESSION_VERIFICATION_MODE_REAUTHENTICATE:
+                         if (self->user_verifier_interface != NULL) {
+                                 gdm_dbus_user_verifier_emit_verification_complete (self->user_verifier_interface,
+                                                                                    service_name);
+                                 g_signal_emit (self, signals[VERIFICATION_COMPLETE], 0, service_name);
+                         }
+                         break;
                  default:
                          break;
                  }
@@ -849,6 +838,17 @@ index d95cef905..2d471ec46 100644
          g_object_unref (self);
  }
  
+ static gboolean
+ supports_session_type (GdmSession *self,
+                        const char *session_type)
+ {
+         if (session_type == NULL)
+                 return TRUE;
+ 
+         return g_strv_contains ((const char * const *) self->supported_session_types,
+                                 session_type);
+ }
+ 
  static char **
 -get_system_session_dirs (GdmSession *self)
 +get_system_session_dirs (GdmSession *self,
@@ -856,7 +856,7 @@ index d95cef905..2d471ec46 100644
  {
          GArray *search_array = NULL;
          char **search_dirs;
-         int i;
+         int i, j;
          const gchar * const *system_data_dirs = g_get_system_data_dirs ();
  
          static const char *x_search_dirs[] = {
@@ -870,40 +870,33 @@ index d95cef905..2d471ec46 100644
  
          search_array = g_array_new (TRUE, TRUE, sizeof (char *));
  
--        for (i = 0; system_data_dirs[i]; i++) {
--                gchar *dir = g_build_filename (system_data_dirs[i], "xsessions", NULL);
--                g_array_append_val (search_array, dir);
--        }
-+        if (type == NULL || strcmp (type, "x11") == 0) {
-+                for (i = 0; system_data_dirs[i]; i++) {
-+                        gchar *dir = g_build_filename (system_data_dirs[i], "xsessions", NULL);
-+                        g_array_append_val (search_array, dir);
-+                }
+         for (j = 0; self->supported_session_types[j] != NULL; j++) {
+                 const char *supported_type = self->supported_session_types[j];
  
--        g_array_append_vals (search_array, x_search_dirs, G_N_ELEMENTS (x_search_dirs));
-+                g_array_append_vals (search_array, x_search_dirs, G_N_ELEMENTS (x_search_dirs));
-+        }
+-                if (g_str_equal (supported_type, "x11")) {
++                if (g_str_equal (supported_type, "x11") ||
++                    (type == NULL || g_str_equal (type, supported_type))) {
+                         for (i = 0; system_data_dirs[i]; i++) {
+                                 gchar *dir = g_build_filename (system_data_dirs[i], "xsessions", NULL);
+                                 g_array_append_val (search_array, dir);
+                         }
+ 
+                         g_array_append_vals (search_array, x_search_dirs, G_N_ELEMENTS (x_search_dirs));
+                 }
  
  #ifdef ENABLE_WAYLAND_SUPPORT
--        if (!self->ignore_wayland) {
-+        if ((!self->ignore_wayland && type == NULL) || g_strcmp0 (type, "wayland") == 0) {
- #ifdef ENABLE_USER_DISPLAY_SERVER
-                 g_array_prepend_val (search_array, wayland_search_dir);
+-                if (g_str_equal (supported_type, "wayland")) {
++                if (g_str_equal (supported_type, "wayland") ||
++                    (type == NULL || g_str_equal (type, supported_type))) {
+                         for (i = 0; system_data_dirs[i]; i++) {
+                                 gchar *dir = g_build_filename (system_data_dirs[i], "wayland-sessions", NULL);
+                                 g_array_append_val (search_array, dir);
+                         }
  
-                 for (i = 0; system_data_dirs[i]; i++) {
-                         gchar *dir = g_build_filename (system_data_dirs[i], "wayland-sessions", NULL);
-                         g_array_insert_val (search_array, i, dir);
+                         g_array_append_val (search_array, wayland_search_dir);
                  }
- #else
-                 for (i = 0; system_data_dirs[i]; i++) {
-                         gchar *dir = g_build_filename (system_data_dirs[i], "wayland-sessions", NULL);
-                         g_array_append_val (search_array, dir);
-                 }
- 
-                 g_array_append_val (search_array, wayland_search_dir);
  #endif
          }
- #endif
  
          search_dirs = g_strdupv ((char **) search_array->data);
  
@@ -983,9 +976,9 @@ index d95cef905..2d471ec46 100644
                  *command = NULL;
          }
  
-+        if (self->ignore_wayland && g_strcmp0 (type, "wayland") == 0) {
-+                g_debug ("GdmSession: ignoring wayland session command request for file '%s'",
-+                         file);
++        if (!supports_session_type (self, type)) {
++                g_debug ("GdmSession: ignoring %s session command request for file '%s'",
++                         type, file);
 +                goto out;
 +        }
 +
@@ -1165,7 +1158,7 @@ index d95cef905..2d471ec46 100644
  
   out:
          return self->fallback_session_name;
-@@ -643,60 +660,63 @@ get_default_session_name (GdmSession *self)
+@@ -649,60 +666,63 @@ get_default_session_name (GdmSession *self)
  static void
  gdm_session_defaults_changed (GdmSession *self)
  {
@@ -1229,7 +1222,7 @@ index d95cef905..2d471ec46 100644
  
  static void
  set_pending_query (GdmSessionConversation *conversation,
-@@ -963,80 +983,91 @@ worker_on_reauthenticated (GdmDBusWorker          *worker,
+@@ -969,80 +989,91 @@ worker_on_reauthenticated (GdmDBusWorker          *worker,
          GdmSession *self = conversation->session;
          g_debug ("GdmSession: Emitting 'reauthenticated' signal ");
          g_signal_emit (self, signals[REAUTHENTICATED], 0, service_name);
@@ -1322,7 +1315,7 @@ index d95cef905..2d471ec46 100644
          uid_t connecting_user;
  
          connecting_user = g_credentials_get_unix_user (credentials, NULL);
-@@ -1116,60 +1147,63 @@ register_worker (GdmDBusWorkerManager  *worker_manager_interface,
+@@ -1122,60 +1153,63 @@ register_worker (GdmDBusWorkerManager  *worker_manager_interface,
          g_dbus_method_invocation_return_value (invocation, NULL);
  
          conversation->worker_proxy = gdm_dbus_worker_proxy_new_sync (connection,
@@ -1386,7 +1379,7 @@ index d95cef905..2d471ec46 100644
          g_debug ("GdmSession: Conversation started");
  
          return TRUE;
-@@ -1912,60 +1946,63 @@ free_conversation (GdmSessionConversation *conversation)
+@@ -1918,60 +1952,63 @@ free_conversation (GdmSessionConversation *conversation)
          close_conversation (conversation);
  
          if (conversation->job != NULL) {
@@ -1450,7 +1443,7 @@ index d95cef905..2d471ec46 100644
          error = NULL;
          if (!g_file_get_contents (config_file, &contents, &length, &error)) {
                  g_debug ("Failed to parse '%s': %s",
-@@ -2520,83 +2557,83 @@ gdm_session_send_environment (GdmSession *self,
+@@ -2530,83 +2567,83 @@ gdm_session_send_environment (GdmSession *self,
          g_return_if_fail (GDM_IS_SESSION (self));
  
          conversation = find_conversation_by_name (self, service_name);
@@ -1536,8 +1529,7 @@ index d95cef905..2d471ec46 100644
                                g_strdup (value));
  }
  
-@@ -3165,85 +3202,87 @@ gdm_session_get_conversation_session_id (GdmSession *self,
- 
+@@ -3176,148 +3213,150 @@ gdm_session_get_conversation_session_id (GdmSession *self,
          conversation = find_conversation_by_name (self, service_name);
  
          if (conversation == NULL) {
@@ -1567,11 +1559,16 @@ index d95cef905..2d471ec46 100644
  
          filename = get_session_filename (self);
  
--        key_file = load_key_file_for_file (self, filename, &full_path);
-+        key_file = load_key_file_for_file (self, filename, "wayland", &full_path);
+         if (supports_session_type (self, "wayland")) {
+-            key_file = load_key_file_for_file (self, filename, &full_path);
++                key_file = load_key_file_for_file (self, filename, NULL, &full_path);
  
-         if (key_file == NULL) {
-                 goto out;
+-            if (key_file == NULL) {
+-                    goto out;
+-            }
++                if (key_file == NULL) {
++                        goto out;
++                }
          }
  
          if (full_path != NULL && strstr (full_path, "/wayland-sessions/") != NULL) {
@@ -1593,7 +1590,7 @@ index d95cef905..2d471ec46 100644
 -        gboolean is_wayland_session;
 +        gboolean is_wayland_session = FALSE;
 +
-+        if (!self->ignore_wayland)
++        if (supports_session_type (self, "wayland"))
 +                is_wayland_session = gdm_session_is_wayland_session (self);
  
 -        is_wayland_session = gdm_session_is_wayland_session (self);
@@ -1618,7 +1615,8 @@ index d95cef905..2d471ec46 100644
  
          filename = get_session_filename (self);
  
-         key_file = load_key_file_for_file (self, filename, NULL);
+-        key_file = load_key_file_for_file (self, filename, NULL);
++        key_file = load_key_file_for_file (self, filename, NULL, NULL);
  
          session_registers = g_key_file_get_boolean (key_file,
                                                      G_KEY_FILE_DESKTOP_GROUP,
@@ -1627,7 +1625,7 @@ index d95cef905..2d471ec46 100644
          if (!session_registers &&
              error != NULL &&
              !g_error_matches (error, G_KEY_FILE_ERROR, G_KEY_FILE_ERROR_KEY_NOT_FOUND)) {
-@@ -3251,61 +3290,61 @@ gdm_session_session_registers (GdmSession *self)
+                 g_warning ("GdmSession: Couldn't read session file '%s'", filename);
                  return FALSE;
          }
  

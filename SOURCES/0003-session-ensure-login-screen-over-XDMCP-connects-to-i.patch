@@ -1,4 +1,4 @@
-From 9a2de416bc13fc40a6d7f2e4e6cb9cf64be2854f Mon Sep 17 00:00:00 2001
+From 64e8db8432158e5115df18a03bb87ecc1d58ae63 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Mon, 11 Feb 2019 10:32:55 -0500
 Subject: [PATCH 3/3] session: ensure login screen over XDMCP connects to its
@@ -17,10 +17,10 @@ the session is X11.
  1 file changed, 19 insertions(+)
 
 diff --git a/daemon/gdm-session.c b/daemon/gdm-session.c
-index c891fb577..d95cef905 100644
+index 77d6b8ff0..357e4a297 100644
 --- a/daemon/gdm-session.c
 +++ b/daemon/gdm-session.c
-@@ -2686,60 +2686,79 @@ set_up_session_environment (GdmSession *self)
+@@ -2697,60 +2697,79 @@ set_up_session_environment (GdmSession *self)
  }
  
  static void
@@ -101,5 +101,5 @@ index c891fb577..d95cef905 100644
          gpointer key, value;
  
 -- 
-2.31.1
+2.30.1
 

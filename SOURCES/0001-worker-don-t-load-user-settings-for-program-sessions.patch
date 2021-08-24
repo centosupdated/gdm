@@ -1,7 +1,7 @@
-From 4fde9e7882e5d2e42a4ed5a0d71943d5ea966131 Mon Sep 17 00:00:00 2001
+From 7edce4ef248af01692758caf9dbb945bdd45cb0f Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Wed, 15 Aug 2018 10:48:16 -0400
-Subject: [PATCH 1/5] worker: don't load user settings for program sessions
+Subject: [PATCH 1/4] worker: don't load user settings for program sessions
 
 We don't need or want the login greeter to access accountsservice
 for its session name

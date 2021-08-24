@@ -12,13 +12,17 @@
 Name: gdm
 Epoch: 1
 Version: 40.0
-Release: 3%{?dist}
+Release: 12%{?dist}
 Summary: The GNOME Display Manager
 
 License: GPLv2+
 URL: https://wiki.gnome.org/Projects/GDM
 Source0: http://download.gnome.org/sources/gdm/40/gdm-%{version}.tar.xz
 Source1: org.gnome.login-screen.gschema.override
+
+# Lets customers using vendor nvidia driver pick wayland sessions from the login screen
+Patch10001: 0001-local-display-factory-Provide-more-flexibility-for-c.patch
+Patch10002: 0002-libgdm-Sort-session-list.patch
 
 # Race fix
 Patch40001: 0001-display-Handle-failure-before-display-registration.patch
@@ -45,7 +49,6 @@ Patch99920001: 0001-worker-don-t-load-user-settings-for-program-sessions.patch
 Patch99920002: 0002-session-support-new-accountsservice-Session-and-Sess.patch
 Patch99920003: 0003-daemon-save-os-release-in-accountsservice.patch
 Patch99920004: 0004-daemon-handle-upgrades-from-RHEL-7.patch
-Patch99920005: 0005-daemon-fix-wayland-detection-when-deciding-to-bypass.patch
 
 Patch99920006: 0001-data-Disable-network-configuration-on-login-screen.patch
 
@@ -357,6 +360,21 @@ fi
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
+* Thu Aug 19 2021 Ray Strode <rstrode@redhat.com> - 40.0-12
+- Redisable on server chips since rebase
+  Related: #1909300
+
+* Wed Aug 04 2021 Ray Strode <rstrode@redhat.com> - 40.0-11
+- Read session settings from users even if they've never saved
+  before. Needed to support accountsservice templated user
+  defaults.
+  Related: #1812788
+
+* Tue Jul 27 2021 Ray Strode <rstrode@redhat.com> - 40.0-10
+- Let customers using vendor nvidia driver choose wayland sessions
+  Resolves: #1962211
+- Drop unused patches
+
 * Tue Jun 08 2021 Florian Müllner <fmuellner@redhat.com> - 40.0-3
 - Disable network items on login screen
   Resolves: #1935261
