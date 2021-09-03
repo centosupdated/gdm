@@ -1,4 +1,4 @@
-From 8c3a382416729296e1d9ba24af6832c354bd6fc4 Mon Sep 17 00:00:00 2001
+From 4ef82bf0fe40dd3952997a77539a57e8cb8b99ef Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Fri, 16 Jul 2021 12:34:57 -0400
 Subject: [PATCH 1/2] local-display-factory: Provide more flexibility for
@@ -22,17 +22,17 @@ PreferredDisplayServer can be set to "wayland", "xorg", "legacy-xorg" or
 fall back to "wayland".
 ---
  common/gdm-settings-keys.h         |   2 +
- daemon/gdm-display.c               |  36 +++++
- daemon/gdm-launch-environment.c    |   9 ++
- daemon/gdm-local-display-factory.c | 220 ++++++++++++++++++++++++-----
+ daemon/gdm-display.c               |  36 ++++
+ daemon/gdm-launch-environment.c    |   9 +
+ daemon/gdm-local-display-factory.c | 267 ++++++++++++++++++++++++-----
  daemon/gdm-manager.c               |  20 +--
- daemon/gdm-session.c               | 143 +++++++++++--------
+ daemon/gdm-session.c               | 169 ++++++++++--------
  data/gdm.schemas.in                |  10 ++
- libgdm/gdm-sessions.c              |  72 +++++++---
- 8 files changed, 378 insertions(+), 134 deletions(-)
+ libgdm/gdm-sessions.c              |  72 +++++---
+ 8 files changed, 437 insertions(+), 148 deletions(-)
 
 diff --git a/common/gdm-settings-keys.h b/common/gdm-settings-keys.h
-index f0059b5cf..87685d3cd 100644
+index f0059b5c..87685d3c 100644
 --- a/common/gdm-settings-keys.h
 +++ b/common/gdm-settings-keys.h
 @@ -6,59 +6,61 @@
@@ -98,7 +98,7 @@ index f0059b5cf..87685d3cd 100644
  
  #endif /* _GDM_SETTINGS_KEYS_H */
 diff --git a/daemon/gdm-display.c b/daemon/gdm-display.c
-index 7c954ad24..874f9e6ba 100644
+index 7c954ad2..bd96dd03 100644
 --- a/daemon/gdm-display.c
 +++ b/daemon/gdm-display.c
 @@ -66,83 +66,86 @@ typedef struct _GdmDisplayPrivate
@@ -583,7 +583,7 @@ index 7c954ad24..874f9e6ba 100644
                                                        self);
                  g_signal_handlers_disconnect_by_func (priv->launch_environment,
 diff --git a/daemon/gdm-launch-environment.c b/daemon/gdm-launch-environment.c
-index feccf057f..5044290cd 100644
+index feccf057..5044290c 100644
 --- a/daemon/gdm-launch-environment.c
 +++ b/daemon/gdm-launch-environment.c
 @@ -117,60 +117,61 @@ static GHashTable *
@@ -718,10 +718,10 @@ index feccf057f..5044290cd 100644
  
          g_signal_emit (G_OBJECT (launch_environment), signals [OPENED], 0);
 diff --git a/daemon/gdm-local-display-factory.c b/daemon/gdm-local-display-factory.c
-index 8a4ef06cd..a8ca1d598 100644
+index 8a4ef06c..eba38671 100644
 --- a/daemon/gdm-local-display-factory.c
 +++ b/daemon/gdm-local-display-factory.c
-@@ -156,126 +156,221 @@ take_next_display_number (GdmLocalDisplayFactory *factory)
+@@ -156,126 +156,287 @@ take_next_display_number (GdmLocalDisplayFactory *factory)
  
          g_debug ("GdmLocalDisplayFactory: Found the following X displays:");
          for (l = list; l != NULL; l = l->next) {
@@ -793,46 +793,107 @@ index 8a4ef06cd..a8ca1d598 100644
 +        return g_strdup ("none");
 +}
 +
-+static const char *
-+gdm_local_display_factory_get_session_type (GdmLocalDisplayFactory *factory,
-+                                            gboolean                should_fall_back)
-+{
-+        const char *session_types[3] = { NULL };
-+        gsize i, session_type_index = 0, number_of_session_types = 0;
-+        g_autofree gchar *preferred_display_server = NULL;
-+        preferred_display_server = get_preferred_display_server (factory);
-+        if (g_strcmp0 (preferred_display_server, "wayland") != 0 &&
-+            g_strcmp0 (preferred_display_server, "xorg") != 0)
-+              return NULL;
-+        for (i = 0; i < G_N_ELEMENTS (session_types) - 1; i++) {
++struct GdmDisplayServerConfiguration {
++        const char *display_server;
++        const char *key;
++        const char *binary;
++        const char *session_type;
++} display_server_configuration[] = {
 +#ifdef ENABLE_WAYLAND_SUPPORT
-+            if (number_of_session_types > 0 ||
-+                g_strcmp0 (preferred_display_server, "wayland") == 0) {
-+                    gboolean wayland_enabled = FALSE;
-+                    if (gdm_settings_direct_get_boolean (GDM_KEY_WAYLAND_ENABLE, &wayland_enabled)) {
-+                            if (wayland_enabled && g_file_test ("/usr/bin/Xwayland", G_FILE_TEST_IS_EXECUTABLE)) {
-+                                    session_types[i] = "wayland";
-+                                    number_of_session_types++;
-+                                    continue;
-+                            }
-+                    }
-+            }
++        { "wayland", GDM_KEY_WAYLAND_ENABLE, "/usr/bin/Xwayland", "wayland" },
 +#endif
-+            if (number_of_session_types > 0 ||
-+                g_strcmp0 (preferred_display_server, "xorg") == 0) {
-+                    gboolean xorg_enabled = FALSE;
-+                    if (gdm_settings_direct_get_boolean (GDM_KEY_XORG_ENABLE, &xorg_enabled)) {
-+                            if (xorg_enabled && g_file_test ("/usr/bin/Xorg", G_FILE_TEST_IS_EXECUTABLE)) {
-+                                    session_types[i] = "x11";
-+                                    number_of_session_types++;
-+                                    continue;
-+                            }
-+                    }
-+            }
++        { "xorg", GDM_KEY_XORG_ENABLE, "/usr/bin/Xorg", "x11" },
++        { NULL, NULL, NULL },
++};
++
++static gboolean
++display_server_enabled (GdmLocalDisplayFactory *factory,
++                        const char             *display_server)
++{
++        size_t i;
++
++        for (i = 0; display_server_configuration[i].display_server != NULL; i++) {
++                const char *key = display_server_configuration[i].key;
++                const char *binary = display_server_configuration[i].binary;
++                gboolean enabled = FALSE;
++
++                if (!g_str_equal (display_server_configuration[i].display_server,
++                                  display_server))
++                        continue;
++
++                if (!gdm_settings_direct_get_boolean (key, &enabled) || !enabled)
++                        return FALSE;
++
++                if (!g_file_test (binary, G_FILE_TEST_IS_EXECUTABLE))
++                        return FALSE;
++
++                return TRUE;
 +        }
-+        if (should_fall_back)
-+                session_type_index++;
-+        return session_types[session_type_index];
++
++        return FALSE;
++}
++
++static const char *
++get_session_type_for_display_server (GdmLocalDisplayFactory *factory,
++                                     const char             *display_server)
++{
++        size_t i;
++
++        for (i = 0; display_server_configuration[i].display_server != NULL; i++) {
++                if (!g_str_equal (display_server_configuration[i].display_server,
++                                  display_server))
++                        continue;
++
++                return display_server_configuration[i].session_type;
++        }
++
++        return NULL;
++}
++
++static char **
++gdm_local_display_factory_get_session_types (GdmLocalDisplayFactory *factory,
++                                             gboolean                should_fall_back)
++{
++        g_autofree gchar *preferred_display_server = NULL;
++        const char *fallback_display_server = NULL;
++        gboolean wayland_preferred = FALSE;
++        gboolean xorg_preferred = FALSE;
++        g_autoptr (GPtrArray) session_types_array = NULL;
++        char **session_types;
++
++        session_types_array = g_ptr_array_new ();
++
++        preferred_display_server = get_preferred_display_server (factory);
++
++        g_debug ("GdmLocalDisplayFactory: Getting session type (prefers %s, falling back: %s)",
++                 preferred_display_server, should_fall_back? "yes" : "no");
++
++        wayland_preferred = g_str_equal (preferred_display_server, "wayland");
++        xorg_preferred = g_str_equal (preferred_display_server, "xorg");
++
++        if (wayland_preferred)
++                fallback_display_server = "xorg";
++        else if (xorg_preferred)
++                fallback_display_server = "wayland";
++        else
++                return NULL;
++
++        if (!should_fall_back) {
++                if (display_server_enabled (factory, preferred_display_server))
++                      g_ptr_array_add (session_types_array, (gpointer) get_session_type_for_display_server (factory, preferred_display_server));
++        }
++
++        if (display_server_enabled (factory, fallback_display_server))
++                g_ptr_array_add (session_types_array, (gpointer) get_session_type_for_display_server (factory, fallback_display_server));
++
++        if (session_types_array->len == 0)
++                return NULL;
++
++        g_ptr_array_add (session_types_array, NULL);
++
++        session_types = g_strdupv ((char **) session_types_array->pdata);
++
++        return session_types;
 +}
 +
  static void
@@ -903,9 +964,11 @@ index 8a4ef06cd..a8ca1d598 100644
 +#ifdef ENABLE_USER_DISPLAY_SERVER
 +        if (g_strcmp0 (preferred_display_server, "wayland") == 0 ||
 +            g_strcmp0 (preferred_display_server, "xorg") == 0) {
-+                session_type = gdm_local_display_factory_get_session_type (factory, FALSE);
++                g_auto(GStrv) session_types = NULL;
 +
-+                if (session_type == NULL) {
++                session_types = gdm_local_display_factory_get_session_types (factory, FALSE);
++
++                if (session_types == NULL) {
 +                        g_set_error_literal (error,
 +                                             GDM_DISPLAY_ERROR,
 +                                             GDM_DISPLAY_ERROR_GENERAL,
@@ -915,7 +978,10 @@ index 8a4ef06cd..a8ca1d598 100644
  
 -                display = gdm_legacy_display_new (num);
 +                display = gdm_local_display_new ();
-+                g_object_set (G_OBJECT (display), "session-type", session_type, NULL);
++                g_object_set (G_OBJECT (display),
++                              "session-type", session_types[0],
++                              "supported-session-tyes", session_types,
++                              NULL);
 +                is_initial = TRUE;
          }
  #endif
@@ -966,7 +1032,11 @@ index 8a4ef06cd..a8ca1d598 100644
  static void
  finish_display_on_seat_if_waiting (GdmDisplayStore *display_store,
                                     GdmDisplay      *display,
-@@ -454,190 +549,239 @@ lookup_prepared_display_by_seat_id (const char *id,
+@@ -450,194 +611,220 @@ lookup_prepared_display_by_seat_id (const char *id,
+ 
+         if (status != GDM_DISPLAY_PREPARED)
+                 return FALSE;
+ 
          return lookup_by_seat_id (id, display, user_data);
  }
  
@@ -993,7 +1063,9 @@ index 8a4ef06cd..a8ca1d598 100644
          int ret;
          gboolean seat_supports_graphics;
          gboolean is_seat0;
-         const char *session_type = "wayland";
+-        const char *session_type = "wayland";
++        g_auto (GStrv) session_types = NULL;
++        const char *legacy_session_types[] = { "x11", NULL };
          GdmDisplayStore *store;
          GdmDisplay      *display = NULL;
          g_autofree char *login_session_id = NULL;
@@ -1038,10 +1110,10 @@ index 8a4ef06cd..a8ca1d598 100644
 -                        g_debug ("GdmLocalDisplayFactory: New displays on seat0 will use wayland");
 -                }
 +                falling_back = factory->num_failures > 0;
-+                session_type = gdm_local_display_factory_get_session_type (factory, falling_back);
++                session_types = gdm_local_display_factory_get_session_types (factory, falling_back);
 +
 +                g_debug ("GdmLocalDisplayFactory: New displays on seat0 will use %s%s",
-+                         session_type, falling_back? " fallback" : "");
++                         session_types[0], falling_back? " fallback" : "");
          } else {
                  is_seat0 = FALSE;
  
@@ -1049,7 +1121,7 @@ index 8a4ef06cd..a8ca1d598 100644
                  /* Force legacy X11 for all auxiliary seats */
                  seat_supports_graphics = TRUE;
 -                session_type = NULL;
-+                session_type = "x11";
++                session_types = g_strdupv ((char **) legacy_session_types);
          }
  
          /* For seat0, we have a fallback logic to still try starting it after
@@ -1088,8 +1160,9 @@ index 8a4ef06cd..a8ca1d598 100644
                          g_debug ("GdmLocalDisplayFactory: This might indicate an issue where the framebuffer device is not tagged as master-of-seat in udev.");
                          seat_supports_graphics = TRUE;
 -                        session_type = NULL;
-+                        session_type = "x11";
 +                        wayland_enabled = FALSE;
++                        g_strfreev (session_types);
++                        session_types = g_strdupv ((char **) legacy_session_types);
                  } else {
                          g_clear_handle_id (&factory->seat0_graphics_check_timeout_id, g_source_remove);
                  }
@@ -1100,9 +1173,9 @@ index 8a4ef06cd..a8ca1d598 100644
  
 -        g_debug ("GdmLocalDisplayFactory: %s login display for seat %s requested",
 -                 session_type? : "X11", seat_id);
-+        if (session_type != NULL)
++        if (session_types != NULL)
 +                g_debug ("GdmLocalDisplayFactory: %s login display for seat %s requested",
-+                         session_type, seat_id);
++                         session_types[0], seat_id);
 +        else if (g_strcmp0 (preferred_display_server, "legacy-xorg") == 0)
 +                g_debug ("GdmLocalDisplayFactory: Legacy Xorg login display for seat %s requested",
 +                         seat_id);
@@ -1144,53 +1217,29 @@ index 8a4ef06cd..a8ca1d598 100644
 -        if (is_seat0) {
 -                display = gdm_local_display_new ();
 -                if (session_type != NULL) {
+-                        g_object_set (G_OBJECT (display), "session-type", session_type, NULL);
 +        if (g_strcmp0 (preferred_display_server, "wayland") == 0 ||
 +            g_strcmp0 (preferred_display_server, "xorg") == 0) {
 +                if (is_seat0) {
-+                        g_autoptr (GPtrArray) supported_session_types = NULL;
-+
-+                        if (session_type == NULL) {
-+                                g_warning ("GdmLocalDisplayFactory: Both Wayland and Xorg sessions are unavailable");
-+                                return;
-+                        }
-+
-+                        supported_session_types = g_ptr_array_new ();
-+
-+                        if (g_strcmp0 (preferred_display_server, "wayland") == 0) {
-+                                if (wayland_enabled)
-+                                        g_ptr_array_add (supported_session_types, "wayland");
-+                        } else {
-+                                if (xorg_enabled)
-+                                        g_ptr_array_add (supported_session_types, "x11");
-+                        }
-+
-+                        if (!falling_back) {
-+                                if (g_strcmp0 (preferred_display_server, "wayland") == 0) {
-+                                        if (xorg_enabled)
-+                                                g_ptr_array_add (supported_session_types, "x11");
-+                                } else {
-+                                        if (wayland_enabled)
-+                                                g_ptr_array_add (supported_session_types, "wayland");
-+                                }
-+                        }
-+
-+                        g_ptr_array_add (supported_session_types, NULL);
-+
 +                        display = gdm_local_display_new ();
-                         g_object_set (G_OBJECT (display), "session-type", session_type, NULL);
-+                        g_object_set (G_OBJECT (display), "supported-session-types", supported_session_types->pdata, NULL);
++                        g_object_set (G_OBJECT (display),
++                                      "session-type", session_types[0],
++                                      "supported-session-types", session_types,
++                                      NULL);
                  }
          }
  #endif
  
          if (display == NULL) {
                  guint32 num;
-+                const char *supported_session_types[] = { "x11", NULL };
  
                  num = take_next_display_number (factory);
  
                  display = gdm_legacy_display_new (num);
-+                g_object_set (G_OBJECT (display), "supported-session-types", supported_session_types, NULL);
++                g_object_set (G_OBJECT (display),
++                              "session-type", legacy_session_types[0],
++                              "supported-session-types", legacy_session_types,
++                              NULL);
          }
  
          g_object_set (display, "seat-id", seat_id, NULL);
@@ -1222,7 +1271,7 @@ index 8a4ef06cd..a8ca1d598 100644
  
  static gboolean
 diff --git a/daemon/gdm-manager.c b/daemon/gdm-manager.c
-index 9c10adff3..24219691c 100644
+index 9c10adff..24219691 100644
 --- a/daemon/gdm-manager.c
 +++ b/daemon/gdm-manager.c
 @@ -1306,74 +1306,75 @@ get_automatic_login_details (GdmManager *manager,
@@ -1461,7 +1510,7 @@ index 9c10adff3..24219691c 100644
          }
  
 diff --git a/daemon/gdm-session.c b/daemon/gdm-session.c
-index 5c5903a49..a53fb9804 100644
+index 5c5903a4..7b0ade1e 100644
 --- a/daemon/gdm-session.c
 +++ b/daemon/gdm-session.c
 @@ -105,100 +105,98 @@ struct _GdmSession
@@ -1666,14 +1715,14 @@ index 5c5903a49..a53fb9804 100644
 -        }
 +        for (j = 0; self->supported_session_types[j] != NULL; j++) {
 +                const char *supported_type = self->supported_session_types[j];
-+
+ 
+-        g_array_append_vals (search_array, x_search_dirs, G_N_ELEMENTS (x_search_dirs));
 +                if (g_str_equal (supported_type, "x11")) {
 +                        for (i = 0; system_data_dirs[i]; i++) {
 +                                gchar *dir = g_build_filename (system_data_dirs[i], "xsessions", NULL);
 +                                g_array_append_val (search_array, dir);
 +                        }
- 
--        g_array_append_vals (search_array, x_search_dirs, G_N_ELEMENTS (x_search_dirs));
++
 +                        g_array_append_vals (search_array, x_search_dirs, G_N_ELEMENTS (x_search_dirs));
 +                }
  
@@ -1817,7 +1866,94 @@ index 5c5903a49..a53fb9804 100644
  
          if (WIFEXITED (status)) {
                  g_debug ("GdmSession: Emitting 'session-exited' signal with exit code '%d'",
-@@ -2197,68 +2203,72 @@ close_conversation (GdmSessionConversation *conversation)
+@@ -968,73 +974,76 @@ worker_on_reauthenticated (GdmDBusWorker          *worker,
+ static void
+ worker_on_saved_language_name_read (GdmDBusWorker          *worker,
+                                     const char             *language_name,
+                                     GdmSessionConversation *conversation)
+ {
+         GdmSession *self = conversation->session;
+ 
+         if (strlen (language_name) > 0) {
+                 g_free (self->saved_language);
+                 self->saved_language = g_strdup (language_name);
+ 
+                 if (self->greeter_interface != NULL) {
+                         gdm_dbus_greeter_emit_default_language_name_changed (self->greeter_interface,
+                                                                              language_name);
+                 }
+         }
+ }
+ 
+ static void
+ worker_on_saved_session_name_read (GdmDBusWorker          *worker,
+                                    const char             *session_name,
+                                    GdmSessionConversation *conversation)
+ {
+         GdmSession *self = conversation->session;
+ 
+         if (! get_session_command_for_name (self, session_name, NULL)) {
+                 /* ignore sessions that don't exist */
+                 g_debug ("GdmSession: not using invalid .dmrc session: %s", session_name);
+                 g_free (self->saved_session);
+                 self->saved_session = NULL;
+-        } else if (strcmp (session_name,
+-                   get_default_session_name (self)) != 0) {
+-                g_free (self->saved_session);
+-                self->saved_session = g_strdup (session_name);
+-
+-                if (self->greeter_interface != NULL) {
+-                        gdm_dbus_greeter_emit_default_session_name_changed (self->greeter_interface,
+-                                                                            session_name);
++                update_session_type (self);
++        } else {
++                if (strcmp (session_name,
++                            get_default_session_name (self)) != 0) {
++                        g_free (self->saved_session);
++                        self->saved_session = g_strdup (session_name);
++
++                        if (self->greeter_interface != NULL) {
++                                gdm_dbus_greeter_emit_default_session_name_changed (self->greeter_interface,
++                                                                                    session_name);
++                        }
+                 }
++                if (self->saved_session_type != NULL)
++                        set_session_type (self, self->saved_session_type);
+         }
+ 
+-        update_session_type (self);
+-
+ }
+ 
+ static GdmSessionConversation *
+ find_conversation_by_pid (GdmSession *self,
+                           GPid        pid)
+ {
+         GHashTableIter iter;
+         gpointer key, value;
+ 
+         g_hash_table_iter_init (&iter, self->conversations);
+         while (g_hash_table_iter_next (&iter, &key, &value)) {
+                 GdmSessionConversation *conversation;
+ 
+                 conversation = (GdmSessionConversation *) value;
+ 
+                 if (conversation->worker_pid == pid) {
+                         return conversation;
+                 }
+         }
+ 
+         return NULL;
+ }
+ 
+ static gboolean
+ allow_worker_function (GDBusAuthObserver *observer,
+                        GIOStream         *stream,
+                        GCredentials      *credentials,
+                        GdmSession        *self)
+ {
+         uid_t connecting_user;
+@@ -2197,68 +2206,72 @@ close_conversation (GdmSessionConversation *conversation)
  
          if (conversation->worker_manager_interface != NULL) {
                  unexport_worker_manager_interface (self, conversation->worker_manager_interface);
@@ -1895,7 +2031,7 @@ index 5c5903a49..a53fb9804 100644
          g_hash_table_insert (self->conversations,
                               g_strdup (service_name), conversation);
          return TRUE;
-@@ -3137,64 +3147,66 @@ gdm_session_get_conversation_session_id (GdmSession *self,
+@@ -3137,64 +3150,66 @@ gdm_session_get_conversation_session_id (GdmSession *self,
  
          conversation = find_conversation_by_name (self, service_name);
  
@@ -1965,7 +2101,63 @@ index 5c5903a49..a53fb9804 100644
  }
  
  gboolean
-@@ -3479,140 +3491,138 @@ gdm_session_set_property (GObject      *object,
+@@ -3424,195 +3439,192 @@ set_display_is_initial (GdmSession *self,
+ {
+         self->display_is_initial = is_initial;
+ }
+ 
+ static void
+ set_verification_mode (GdmSession                 *self,
+                        GdmSessionVerificationMode  verification_mode)
+ {
+         self->verification_mode = verification_mode;
+ }
+ 
+ static void
+ set_allowed_user (GdmSession *self,
+                   uid_t       allowed_user)
+ {
+         self->allowed_user = allowed_user;
+ }
+ 
+ static void
+ set_conversation_environment (GdmSession  *self,
+                               char       **environment)
+ {
+         g_strfreev (self->conversation_environment);
+         self->conversation_environment = g_strdupv (environment);
+ }
+ 
+ static void
+ set_session_type (GdmSession *self,
+                   const char *session_type)
+ {
+-
++        g_debug ("GdmSession: setting session to type '%s'", session_type? session_type : "");
+         if (g_strcmp0 (self->session_type, session_type) != 0) {
+-                g_debug ("GdmSession: setting session to type '%s'", session_type? session_type : "");
+                 g_free (self->session_type);
+                 self->session_type = g_strdup (session_type);
+         }
+ }
+ 
+ static void
+ gdm_session_set_property (GObject      *object,
+                           guint         prop_id,
+                           const GValue *value,
+                           GParamSpec   *pspec)
+ {
+         GdmSession *self;
+ 
+         self = GDM_SESSION (object);
+ 
+         switch (prop_id) {
+         case PROP_SESSION_TYPE:
+                 set_session_type (self, g_value_get_string (value));
+                 break;
+         case PROP_DISPLAY_NAME:
+                 set_display_name (self, g_value_get_string (value));
+                 break;
          case PROP_DISPLAY_HOSTNAME:
                  set_display_hostname (self, g_value_get_string (value));
                  break;
@@ -2112,7 +2304,7 @@ index 5c5903a49..a53fb9804 100644
  
          if (self->worker_server != NULL) {
                  g_dbus_server_stop (self->worker_server);
-@@ -3719,60 +3729,71 @@ gdm_session_class_init (GdmSessionClass *session_class)
+@@ -3719,60 +3731,71 @@ gdm_session_class_init (GdmSessionClass *session_class)
                                NULL,
                                NULL,
                                NULL,
@@ -2184,7 +2376,7 @@ index 5c5903a49..a53fb9804 100644
                                0,
                                NULL,
                                NULL,
-@@ -3962,69 +3983,67 @@ gdm_session_class_init (GdmSessionClass *session_class)
+@@ -3962,69 +3985,67 @@ gdm_session_class_init (GdmSessionClass *session_class)
                                           PROP_DISPLAY_X11_AUTHORITY_FILE,
                                           g_param_spec_string ("display-x11-authority-file",
                                                                "display x11 authority file",
@@ -2261,7 +2453,7 @@ index 5c5903a49..a53fb9804 100644
                               NULL);
  
 diff --git a/data/gdm.schemas.in b/data/gdm.schemas.in
-index 255bff023..a1035f95e 100644
+index 255bff02..a1035f95 100644
 --- a/data/gdm.schemas.in
 +++ b/data/gdm.schemas.in
 @@ -25,65 +25,75 @@
@@ -2341,7 +2533,7 @@ index 255bff023..a1035f95e 100644
        <key>xdmcp/MaxPending</key>
        <signature>i</signature>
 diff --git a/libgdm/gdm-sessions.c b/libgdm/gdm-sessions.c
-index 75d442eeb..97ed5ef3d 100644
+index 75d442ee..97ed5ef3 100644
 --- a/libgdm/gdm-sessions.c
 +++ b/libgdm/gdm-sessions.c
 @@ -163,171 +163,203 @@ load_session_file (const char              *id,
@@ -2569,5 +2761,5 @@ index 75d442eeb..97ed5ef3d 100644
          while (g_hash_table_iter_next (&iter, &key, &value)) {
                  GdmSessionFile *session;
 -- 
-2.31.1
+2.27.0
 

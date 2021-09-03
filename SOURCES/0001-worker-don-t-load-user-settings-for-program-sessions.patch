@@ -1,4 +1,4 @@
-From 7edce4ef248af01692758caf9dbb945bdd45cb0f Mon Sep 17 00:00:00 2001
+From 70eb29d5eedc2b66e617745be1dd145aac3e177e Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Wed, 15 Aug 2018 10:48:16 -0400
 Subject: [PATCH 1/4] worker: don't load user settings for program sessions
@@ -10,7 +10,7 @@ for its session name
  1 file changed, 26 insertions(+), 11 deletions(-)
 
 diff --git a/daemon/gdm-session-worker.c b/daemon/gdm-session-worker.c
-index 774298b95..88fe36c16 100644
+index 774298b9..88fe36c1 100644
 --- a/daemon/gdm-session-worker.c
 +++ b/daemon/gdm-session-worker.c
 @@ -400,103 +400,108 @@ gdm_session_execute (const char *file,
@@ -561,5 +561,5 @@ index 774298b95..88fe36c16 100644
          g_return_if_fail (worker->priv != NULL);
  
 -- 
-2.31.1
+2.27.0
 

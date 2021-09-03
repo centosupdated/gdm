@@ -12,7 +12,7 @@
 Name: gdm
 Epoch: 1
 Version: 40.0
-Release: 12%{?dist}
+Release: 13%{?dist}
 Summary: The GNOME Display Manager
 
 License: GPLv2+
@@ -360,6 +360,11 @@ fi
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
+* Wed Sep 01 2021 Ray Strode <rstrode@redhat.com> - 40.0-13
+- Disable Wayland on HyperV
+- Fix Xorg fallback
+  Related: #1998989
+
 * Thu Aug 19 2021 Ray Strode <rstrode@redhat.com> - 40.0-12
 - Redisable on server chips since rebase
   Related: #1909300

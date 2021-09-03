@@ -1,4 +1,4 @@
-From 09e4f57ea2525e48bd22a34cb0c9b917ce7565df Mon Sep 17 00:00:00 2001
+From bd5153305b576f29ea3b8835bd2740a5eda2db0f Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Mon, 20 Aug 2018 14:30:59 -0400
 Subject: [PATCH 3/4] daemon: save os-release in accountsservice
@@ -17,7 +17,7 @@ This commit saves that information in accountsservice.
 
 diff --git a/daemon/com.redhat.AccountsServiceUser.System.xml b/daemon/com.redhat.AccountsServiceUser.System.xml
 new file mode 100644
-index 000000000..67f5f302c
+index 00000000..67f5f302
 --- /dev/null
 +++ b/daemon/com.redhat.AccountsServiceUser.System.xml
 @@ -0,0 +1,10 @@
@@ -32,7 +32,7 @@ index 000000000..67f5f302c
 +  </interface>
 +</node>
 diff --git a/daemon/gdm-session-settings.c b/daemon/gdm-session-settings.c
-index 5b64cb65b..5bcfdc14f 100644
+index f2b1addd..a4b7f1a6 100644
 --- a/daemon/gdm-session-settings.c
 +++ b/daemon/gdm-session-settings.c
 @@ -1,70 +1,77 @@
@@ -233,9 +233,9 @@ index 5b64cb65b..5bcfdc14f 100644
 +                }
 +        }
 +
-
-
-
+ 
+ 
+ 
  
          session_type = act_user_get_session_type (settings->priv->user);
          session_name = act_user_get_session (settings->priv->user);
@@ -401,7 +401,7 @@ index 5b64cb65b..5bcfdc14f 100644
          return TRUE;
  }
 diff --git a/daemon/gdm-session.c b/daemon/gdm-session.c
-index 73ae5cbc5..ce6df14c6 100644
+index 43da024f..c8e04c1b 100644
 --- a/daemon/gdm-session.c
 +++ b/daemon/gdm-session.c
 @@ -351,72 +351,72 @@ supports_session_type (GdmSession *self,
@@ -480,7 +480,7 @@ index 73ae5cbc5..ce6df14c6 100644
  }
  
 diff --git a/daemon/meson.build b/daemon/meson.build
-index 2e61b6447..71c650398 100644
+index 2e61b644..71c65039 100644
 --- a/daemon/meson.build
 +++ b/daemon/meson.build
 @@ -15,114 +15,122 @@ local_display_dbus_gen = gnome.gdbus_codegen('gdm-local-display-glue',
@@ -607,5 +607,5 @@ index 2e61b6447..71c650398 100644
  
  gdm_session_worker = executable('gdm-session-worker',
 -- 
-2.31.1
+2.27.0
 

@@ -1,4 +1,4 @@
-From de103948b84188cd2273c9aab904a633323a9479 Mon Sep 17 00:00:00 2001
+From b7c0541ffccf43994a3e418c4012b17a6dd8b630 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Mon, 20 Aug 2018 14:30:59 -0400
 Subject: [PATCH 4/4] daemon: handle upgrades from RHEL 7
@@ -16,7 +16,7 @@ try to get the right settings.
  2 files changed, 27 insertions(+), 11 deletions(-)
 
 diff --git a/daemon/gdm-session-settings.c b/daemon/gdm-session-settings.c
-index 5bcfdc14f..a7eaa8b2f 100644
+index a4b7f1a6..a84b2ffa 100644
 --- a/daemon/gdm-session-settings.c
 +++ b/daemon/gdm-session-settings.c
 @@ -270,95 +270,114 @@ gdm_session_settings_get_property (GObject    *object,
@@ -80,9 +80,9 @@ index 5bcfdc14f..a7eaa8b2f 100644
                  }
          }
  
-
-
-
+ 
+ 
+ 
  
          session_type = act_user_get_session_type (settings->priv->user);
          session_name = act_user_get_session (settings->priv->user);
@@ -135,10 +135,10 @@ index 5bcfdc14f..a7eaa8b2f 100644
                                                        settings);
          }
 diff --git a/daemon/gdm-session.c b/daemon/gdm-session.c
-index ce6df14c6..6bda6d6e2 100644
+index c8e04c1b..3103e9df 100644
 --- a/daemon/gdm-session.c
 +++ b/daemon/gdm-session.c
-@@ -3202,98 +3202,95 @@ gdm_session_get_session_id (GdmSession *self)
+@@ -3205,98 +3205,95 @@ gdm_session_get_session_id (GdmSession *self)
          return conversation->session_id;
  }
  
@@ -246,5 +246,5 @@ index ce6df14c6..6bda6d6e2 100644
          if (!session_registers &&
              error != NULL &&
 -- 
-2.31.1
+2.27.0
 

@@ -1,8 +1,8 @@
-From 5c52259331ce0b37dd1b2b092ff41f96b0e5ce64 Mon Sep 17 00:00:00 2001
+From 903dd62114d24a90fe55a7cf42ea07233fe71879 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Mon, 29 Oct 2018 06:57:59 -0400
-Subject: [PATCH] local-display-factory: pause for a few seconds before falling
- back to X
+Subject: [PATCH] local-display-factory: pause for a few seconds before
+ falling back to X
 
 logind currently gets confused if a session is started immediately as
 one is shutting down.
@@ -16,10 +16,10 @@ http://bugzilla.redhat.com/1643874
  1 file changed, 7 insertions(+)
 
 diff --git a/daemon/gdm-local-display-factory.c b/daemon/gdm-local-display-factory.c
-index 0bb3851f1..297c3ac80 100644
+index eba38671..948c5d98 100644
 --- a/daemon/gdm-local-display-factory.c
 +++ b/daemon/gdm-local-display-factory.c
-@@ -586,60 +586,67 @@ ensure_display_for_seat (GdmLocalDisplayFactory *factory,
+@@ -653,60 +653,67 @@ ensure_display_for_seat (GdmLocalDisplayFactory *factory,
          preferred_display_server = get_preferred_display_server (factory);
  
          if (g_strcmp0 (preferred_display_server, "none") == 0) {
@@ -46,24 +46,24 @@ index 0bb3851f1..297c3ac80 100644
                  is_seat0 = TRUE;
  
                  falling_back = factory->num_failures > 0;
-                 session_type = gdm_local_display_factory_get_session_type (factory, falling_back);
+                 session_types = gdm_local_display_factory_get_session_types (factory, falling_back);
  
                  g_debug ("GdmLocalDisplayFactory: New displays on seat0 will use %s%s",
-                          session_type, falling_back? " fallback" : "");
+                          session_types[0], falling_back? " fallback" : "");
 +
-+                if (falling_back) {
++               if (falling_back) {
 +			/* workaround logind race for now
 +			 * bug 1643874
 +			 */
 +			g_usleep (2 * G_USEC_PER_SEC);
-+                }
++               }
          } else {
                  is_seat0 = FALSE;
  
                  g_debug ("GdmLocalDisplayFactory: New displays on seat %s will use X11 fallback", seat_id);
                  /* Force legacy X11 for all auxiliary seats */
                  seat_supports_graphics = TRUE;
-                 session_type = "x11";
+                 session_types = g_strdupv ((char **) legacy_session_types);
          }
  
          /* For seat0, we have a fallback logic to still try starting it after
@@ -88,5 +88,5 @@ index 0bb3851f1..297c3ac80 100644
                                          g_debug ("GdmLocalDisplayFactory: seat0 doesn't yet support graphics.  Waiting %d seconds to try again.", SEAT0_GRAPHICS_CHECK_TIMEOUT);
                                          factory->seat0_graphics_check_timeout_id = g_timeout_add_seconds (SEAT0_GRAPHICS_CHECK_TIMEOUT,
 -- 
-2.30.1
+2.27.0
 
