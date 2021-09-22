@@ -12,7 +12,7 @@
 Name: gdm
 Epoch: 1
 Version: 40.0
-Release: 13%{?dist}
+Release: 16%{?dist}
 Summary: The GNOME Display Manager
 
 License: GPLv2+
@@ -23,6 +23,7 @@ Source1: org.gnome.login-screen.gschema.override
 # Lets customers using vendor nvidia driver pick wayland sessions from the login screen
 Patch10001: 0001-local-display-factory-Provide-more-flexibility-for-c.patch
 Patch10002: 0002-libgdm-Sort-session-list.patch
+Patch10003: 0003-xdmcp-display-factory-Set-supported-session-types-fo.patch
 
 # Race fix
 Patch40001: 0001-display-Handle-failure-before-display-registration.patch
@@ -37,6 +38,9 @@ Patch60003: 0003-session-ensure-login-screen-over-XDMCP-connects-to-i.patch
 
 # Upstream change that's moderately risky so revert it
 Patch70001: 0001-Revert-gdm-wayland-x-session-don-t-overwrite-user-en.patch
+
+# Crash fix
+Patch80001: 0001-local-display-factory-Don-t-try-to-respawn-displays-.patch
 
 # Non-upstreamable workarounds
 Patch66610001: 0001-local-display-factory-pause-for-a-few-seconds-before.patch
@@ -360,10 +364,16 @@ fi
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
-* Wed Sep 01 2021 Ray Strode <rstrode@redhat.com> - 40.0-13
+* Wed Sep 15 2021 Ray Strode <rstrode@redhat.com> - 40.0-16
+- Fix XDMCP
+  Resolves: #2005011
+- Fix crash at shutdown
+  Related: #2005011
+
+* Wed Sep 01 2021 Ray Strode <rstrode@redhat.com> - 40.0-14
 - Disable Wayland on HyperV
 - Fix Xorg fallback
-  Related: #1998989
+  Related: #2000904
 
 * Thu Aug 19 2021 Ray Strode <rstrode@redhat.com> - 40.0-12
 - Redisable on server chips since rebase
