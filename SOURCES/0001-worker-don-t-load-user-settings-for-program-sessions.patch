@@ -1,4 +1,4 @@
-From a45b3f26e1f1f4ffc8870ebf073698d5eecf587b Mon Sep 17 00:00:00 2001
+From 7edce4ef248af01692758caf9dbb945bdd45cb0f Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Wed, 15 Aug 2018 10:48:16 -0400
 Subject: [PATCH 1/4] worker: don't load user settings for program sessions
@@ -6,14 +6,14 @@ Subject: [PATCH 1/4] worker: don't load user settings for program sessions
 We don't need or want the login greeter to access accountsservice
 for its session name
 ---
- daemon/gdm-session-worker.c | 38 +++++++++++++++++++++++++------------
- 1 file changed, 26 insertions(+), 12 deletions(-)
+ daemon/gdm-session-worker.c | 37 ++++++++++++++++++++++++++-----------
+ 1 file changed, 26 insertions(+), 11 deletions(-)
 
 diff --git a/daemon/gdm-session-worker.c b/daemon/gdm-session-worker.c
-index c1d89cab2..e79073996 100644
+index 774298b95..88fe36c16 100644
 --- a/daemon/gdm-session-worker.c
 +++ b/daemon/gdm-session-worker.c
-@@ -409,103 +409,108 @@ gdm_session_execute (const char *file,
+@@ -400,103 +400,108 @@ gdm_session_execute (const char *file,
   */
  static gboolean
  gdm_session_worker_get_username (GdmSessionWorker  *worker,
@@ -124,11 +124,11 @@ index c1d89cab2..e79073996 100644
                                                                      worker->priv->service,
                                                                      question,
                                                                      answerp,
-@@ -2475,87 +2480,89 @@ gdm_session_worker_get_property (GObject    *object,
-                 g_value_set_string (value, self->priv->server_address);
-                 break;
-         case PROP_IS_REAUTH_SESSION:
+@@ -2600,87 +2605,89 @@ gdm_session_worker_get_property (GObject    *object,
                  g_value_set_boolean (value, self->priv->is_reauth_session);
+                 break;
+         case PROP_STATE:
+                 g_value_set_enum (value, self->priv->state);
                  break;
          default:
                  G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
@@ -218,7 +218,8 @@ index c1d89cab2..e79073996 100644
          g_free (session_name);
  }
  
-@@ -2634,109 +2641,111 @@ do_authorize (GdmSessionWorker *worker)
+@@ -2758,110 +2765,113 @@ do_authorize (GdmSessionWorker *worker)
+                 g_dbus_method_invocation_take_error (worker->priv->pending_invocation, error);
          }
          worker->priv->pending_invocation = NULL;
  }
@@ -248,7 +249,8 @@ index c1d89cab2..e79073996 100644
          g_assert (worker->priv->state == GDM_SESSION_WORKER_STATE_ACCREDITED);
  
          g_debug ("GdmSessionWorker: saving account details for user %s", worker->priv->username);
-         worker->priv->state = GDM_SESSION_WORKER_STATE_ACCOUNT_DETAILS_SAVED;
++
+         gdm_session_worker_set_state (worker, GDM_SESSION_WORKER_STATE_ACCOUNT_DETAILS_SAVED);
 -        if (!gdm_session_settings_save (worker->priv->user_settings,
 -                                        worker->priv->username)) {
 -                g_warning ("could not save session and language settings");
@@ -334,7 +336,7 @@ index c1d89cab2..e79073996 100644
                  }
  
                  gdm_dbus_worker_complete_open (GDM_DBUS_WORKER (worker), worker->priv->pending_invocation, session_id);
-@@ -2980,155 +2989,161 @@ gdm_session_worker_handle_initialize (GdmDBusWorker         *object,
+@@ -3105,155 +3115,161 @@ gdm_session_worker_handle_initialize (GdmDBusWorker         *object,
                  if (g_strcmp0 (key, "service") == 0) {
                          worker->priv->service = g_variant_dup_string (value, NULL);
                  } else if (g_strcmp0 (key, "extensions") == 0) {
@@ -496,7 +498,7 @@ index c1d89cab2..e79073996 100644
                                               GDBusMethodInvocation *invocation,
                                               const char            *service,
                                               const char            *username,
-@@ -3459,98 +3474,97 @@ static void
+@@ -3591,61 +3607,60 @@ static void
  reauthentication_request_free (ReauthenticationRequest *request)
  {
  
@@ -558,44 +560,6 @@ index c1d89cab2..e79073996 100644
  
          g_return_if_fail (worker->priv != NULL);
  
-         gdm_session_worker_unwatch_child (worker);
- 
-         if (worker->priv->child_pid > 0) {
-                 gdm_signal_pid (worker->priv->child_pid, SIGTERM);
-                 gdm_wait_on_pid (worker->priv->child_pid);
-         }
- 
--        g_object_unref (worker->priv->user_settings);
-+        g_clear_object (&worker->priv->user_settings);
-         g_free (worker->priv->service);
-         g_free (worker->priv->x11_display_name);
-         g_free (worker->priv->x11_authority_file);
-         g_free (worker->priv->display_device);
-         g_free (worker->priv->display_seat_id);
-         g_free (worker->priv->hostname);
-         g_free (worker->priv->username);
-         g_free (worker->priv->server_address);
-         g_strfreev (worker->priv->arguments);
-         g_strfreev (worker->priv->extensions);
- 
-         g_hash_table_unref (worker->priv->reauthentication_requests);
- 
-         G_OBJECT_CLASS (gdm_session_worker_parent_class)->finalize (object);
- }
- 
- GdmSessionWorker *
- gdm_session_worker_new (const char *address,
-                         gboolean    is_reauth_session)
- {
-         GObject *object;
- 
-         object = g_object_new (GDM_TYPE_SESSION_WORKER,
-                                "server-address", address,
-                                "is-reauth-session", is_reauth_session,
-                                NULL);
- 
-         return GDM_SESSION_WORKER (object);
- }
 -- 
-2.17.1
+2.31.1
 
