@@ -12,7 +12,7 @@
 Name: gdm
 Epoch: 1
 Version: 40.0
-Release: 16%{?dist}
+Release: 17%{?dist}
 Summary: The GNOME Display Manager
 
 License: GPLv2+
@@ -41,6 +41,9 @@ Patch70001: 0001-Revert-gdm-wayland-x-session-don-t-overwrite-user-en.patch
 
 # Crash fix
 Patch80001: 0001-local-display-factory-Don-t-try-to-respawn-displays-.patch
+
+# VT handling fix from upstream
+Patch90001: 0001-session-worker-Set-session_vt-0-out-of-pam-uninitial.patch
 
 # Non-upstreamable workarounds
 Patch66610001: 0001-local-display-factory-pause-for-a-few-seconds-before.patch
@@ -364,6 +367,10 @@ fi
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
+* Wed Oct 13 2021 Ray Strode <rstrode@redhat.com> - 40.0-17
+- Properly switch VTs when jumping to multi-user target
+  Related: #1988958
+
 * Wed Sep 15 2021 Ray Strode <rstrode@redhat.com> - 40.0-16
 - Fix XDMCP
   Resolves: #2005011
