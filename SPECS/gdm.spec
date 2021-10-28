@@ -12,7 +12,7 @@
 Name: gdm
 Epoch: 1
 Version: 40.0
-Release: 17%{?dist}
+Release: 19%{?dist}
 Summary: The GNOME Display Manager
 
 License: GPLv2+
@@ -46,7 +46,6 @@ Patch80001: 0001-local-display-factory-Don-t-try-to-respawn-displays-.patch
 Patch90001: 0001-session-worker-Set-session_vt-0-out-of-pam-uninitial.patch
 
 # Non-upstreamable workarounds
-Patch66610001: 0001-local-display-factory-pause-for-a-few-seconds-before.patch
 Patch66620001: 0001-data-reap-gdm-sessions-on-shutdown.patch
 
 # Non-upstreamable integration patches
@@ -120,7 +119,7 @@ Requires: libXau >= 1.0.4-4
 Requires: pam >= 0:%{pam_version}
 Requires: /sbin/nologin
 Requires: setxkbmap
-Requires: systemd >= 186
+Requires: systemd >= 239-50
 Requires: system-logos
 Requires: xorg-x11-server-utils
 Requires: xorg-x11-xinit
@@ -341,7 +340,7 @@ fi
 %{_libdir}/girepository-1.0/Gdm-1.0.typelib
 %{_libdir}/security/pam_gdm.so
 %{_libdir}/libgdm*.so*
-%dir %{_localstatedir}/log/gdm
+%attr(0711, root, gdm) %dir %{_localstatedir}/log/gdm
 %attr(1770, gdm, gdm) %dir %{_localstatedir}/lib/gdm
 %attr(0700, gdm, gdm) %dir %{_localstatedir}/lib/gdm/.config
 %attr(0700, gdm, gdm) %dir %{_localstatedir}/lib/gdm/.config/pulse
@@ -367,6 +366,15 @@ fi
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
+* Mon Oct 25 2021 Ray Strode <rstrode@redhat.com> - 40.0-19
+- Synchronize permission and group ownership for log dir between
+  rpm file manifest and daemon expectations.
+  Resolves: #1878119
+
+* Mon Oct 25 2021 Ray Strode <rstrode@redhat.com> - 40.0-18
+- Drop usleep workaround for problem that's now fixed properly in systemd
+  Resolves: #1921732
+
 * Wed Oct 13 2021 Ray Strode <rstrode@redhat.com> - 40.0-17
 - Properly switch VTs when jumping to multi-user target
   Related: #1988958
