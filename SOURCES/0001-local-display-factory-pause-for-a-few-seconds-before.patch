@@ -1,8 +1,8 @@
-From f9662449f0f7dbb452ba11fe85a3c81b386f6dab Mon Sep 17 00:00:00 2001
+From 903dd62114d24a90fe55a7cf42ea07233fe71879 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Mon, 29 Oct 2018 06:57:59 -0400
-Subject: [PATCH] local-display-factory: pause for a few seconds before falling
- back to X
+Subject: [PATCH] local-display-factory: pause for a few seconds before
+ falling back to X
 
 logind currently gets confused if a session is started immediately as
 one is shutting down.
@@ -12,79 +12,81 @@ back to X.
 
 http://bugzilla.redhat.com/1643874
 ---
- daemon/gdm-local-display-factory.c | 5 +++++
- 1 file changed, 5 insertions(+)
+ daemon/gdm-local-display-factory.c | 7 +++++++
+ 1 file changed, 7 insertions(+)
 
 diff --git a/daemon/gdm-local-display-factory.c b/daemon/gdm-local-display-factory.c
-index 403921d32..ab7e12e91 100644
+index eba38671..948c5d98 100644
 --- a/daemon/gdm-local-display-factory.c
 +++ b/daemon/gdm-local-display-factory.c
-@@ -283,60 +283,65 @@ on_display_status_changed (GdmDisplay             *display,
-                 /* if this is a local display, do a full resync.  Only
-                  * seats without displays will get created anyway.  This
-                  * ensures we get a new login screen when the user logs out,
-                  * if there isn't one.
-                  */
-                 if (is_local) {
-                         /* reset num failures */
-                         factory->priv->num_failures = 0;
+@@ -653,60 +653,67 @@ ensure_display_for_seat (GdmLocalDisplayFactory *factory,
+         preferred_display_server = get_preferred_display_server (factory);
  
-                         gdm_local_display_factory_sync_seats (factory);
-                 }
-                 break;
-         case GDM_DISPLAY_FAILED:
-                 /* leave the display number in factory->priv->used_display_numbers
-                    so that it doesn't get reused */
-                 gdm_display_store_remove (store, display);
- 
-                 /* Create a new equivalent display if it was static */
-                 if (is_local) {
- 
-                         factory->priv->num_failures++;
- 
-                         if (factory->priv->num_failures > MAX_DISPLAY_FAILURES) {
-                                 /* oh shit */
-                                 g_warning ("GdmLocalDisplayFactory: maximum number of X display failures reached: check X server log for errors");
-                         } else {
- #ifdef ENABLE_WAYLAND_SUPPORT
-                                 if (g_strcmp0 (session_type, "wayland") == 0) {
-                                         g_free (session_type);
-                                         session_type = NULL;
-+
-+                                        /* workaround logind race for now
-+                                         * bug 1643874
-+                                         */
-+                                        g_usleep (2 * G_USEC_PER_SEC);
-                                 }
- 
- #endif
-                                 create_display (factory, seat_id, session_type, is_initial);
-                         }
-                 }
-                 break;
-         case GDM_DISPLAY_UNMANAGED:
-                 break;
-         case GDM_DISPLAY_PREPARED:
-                 break;
-         case GDM_DISPLAY_MANAGED:
-                 break;
-         default:
-                 g_assert_not_reached ();
-                 break;
+         if (g_strcmp0 (preferred_display_server, "none") == 0) {
+                g_debug ("GdmLocalDisplayFactory: Preferred display server is none, so not creating display");
+                return;
          }
  
-         g_free (seat_id);
-         g_free (session_type);
- }
+         ret = sd_seat_can_graphical (seat_id);
  
- static gboolean
- lookup_by_seat_id (const char *id,
-                    GdmDisplay *display,
-                    gpointer    user_data)
- {
-         const char *looking_for = user_data;
-         char *current;
-         gboolean res;
+         if (ret < 0) {
+                 g_critical ("Failed to query CanGraphical information for seat %s", seat_id);
+                 return;
+         }
+ 
+         if (ret == 0) {
+                 g_debug ("GdmLocalDisplayFactory: System doesn't currently support graphics");
+                 seat_supports_graphics = FALSE;
+         } else {
+                 g_debug ("GdmLocalDisplayFactory: System supports graphics");
+                 seat_supports_graphics = TRUE;
+         }
+ 
+         if (g_strcmp0 (seat_id, "seat0") == 0) {
+                 is_seat0 = TRUE;
+ 
+                 falling_back = factory->num_failures > 0;
+                 session_types = gdm_local_display_factory_get_session_types (factory, falling_back);
+ 
+                 g_debug ("GdmLocalDisplayFactory: New displays on seat0 will use %s%s",
+                          session_types[0], falling_back? " fallback" : "");
++
++               if (falling_back) {
++			/* workaround logind race for now
++			 * bug 1643874
++			 */
++			g_usleep (2 * G_USEC_PER_SEC);
++               }
+         } else {
+                 is_seat0 = FALSE;
+ 
+                 g_debug ("GdmLocalDisplayFactory: New displays on seat %s will use X11 fallback", seat_id);
+                 /* Force legacy X11 for all auxiliary seats */
+                 seat_supports_graphics = TRUE;
+                 session_types = g_strdupv ((char **) legacy_session_types);
+         }
+ 
+         /* For seat0, we have a fallback logic to still try starting it after
+          * SEAT0_GRAPHICS_CHECK_TIMEOUT seconds. i.e. we simply continue even if
+          * CanGraphical is unset.
+          * This is ugly, but it means we'll come up eventually in some
+          * scenarios where no master device is present.
+          * Note that we'll force an X11 fallback even though there might be
+          * cases where an wayland capable device is present and simply not marked as
+          * master-of-seat. In these cases, this should likely be fixed in the
+          * udev rules.
+          *
+          * At the moment, systemd always sets CanGraphical for non-seat0 seats.
+          * This is because non-seat0 seats are defined by having master-of-seat
+          * set. This means we can avoid the fallback check for non-seat0 seats,
+          * which simplifies the code.
+          */
+         if (is_seat0) {
+                 if (!seat_supports_graphics) {
+                         if (!factory->seat0_graphics_check_timed_out) {
+                                 if (factory->seat0_graphics_check_timeout_id == 0) {
+                                         g_debug ("GdmLocalDisplayFactory: seat0 doesn't yet support graphics.  Waiting %d seconds to try again.", SEAT0_GRAPHICS_CHECK_TIMEOUT);
+                                         factory->seat0_graphics_check_timeout_id = g_timeout_add_seconds (SEAT0_GRAPHICS_CHECK_TIMEOUT,
 -- 
-2.19.1
+2.27.0
 

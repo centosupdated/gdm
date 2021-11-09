@@ -1,7 +1,7 @@
-From f6a8a36717afc7ce00bdb2305a6219c28abc36fb Mon Sep 17 00:00:00 2001
+From cbfb3ef99ecc9cbb4e6850e5dd0cc9fb65dd398a Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Tue, 1 Sep 2020 13:49:27 -0400
-Subject: [PATCH 51/51] display: Handle failure before display registration
+Subject: [PATCH 1/3] display: Handle failure before display registration
 
 Normally, e.g., gdm-wayland-session would register its display
 before starting the session.  This display registration is how
@@ -17,14 +17,10 @@ display isn't yet fully managed.
  1 file changed, 3 insertions(+), 5 deletions(-)
 
 diff --git a/daemon/gdm-display.c b/daemon/gdm-display.c
-index ae20491cd..b8ccbbd72 100644
+index 7c954ad24..3a260923a 100644
 --- a/daemon/gdm-display.c
 +++ b/daemon/gdm-display.c
-@@ -575,80 +575,79 @@ gdm_display_disconnect (GdmDisplay *self)
-                 return;
-         }
- 
-         setup = xcb_get_setup (self->priv->xcb_connection);
+@@ -648,62 +648,60 @@ gdm_display_disconnect (GdmDisplay *self)
  
          /* resource_id_mask is the bits given to each client for
           * addressing resources */
@@ -38,40 +34,43 @@ index ae20491cd..b8ccbbd72 100644
               client += client_increment) {
  
                  if (client != setup->resource_id_base)
-                         xcb_kill_client (self->priv->xcb_connection, client);
+                         xcb_kill_client (priv->xcb_connection, client);
          }
  
-         xcb_flush (self->priv->xcb_connection);
+         xcb_flush (priv->xcb_connection);
  
-         g_clear_pointer (&self->priv->xcb_connection, xcb_disconnect);
+         g_clear_pointer (&priv->xcb_connection, xcb_disconnect);
  }
  
  gboolean
  gdm_display_unmanage (GdmDisplay *self)
  {
+         GdmDisplayPrivate *priv;
+ 
          g_return_val_if_fail (GDM_IS_DISPLAY (self), FALSE);
+ 
+         priv = gdm_display_get_instance_private (self);
  
 -        g_debug ("GdmDisplay: unmanage display");
 -
          gdm_display_disconnect (self);
  
-         if (self->priv->user_access_file != NULL) {
-                 gdm_display_access_file_close (self->priv->user_access_file);
-                 g_object_unref (self->priv->user_access_file);
-                 self->priv->user_access_file = NULL;
+         if (priv->user_access_file != NULL) {
+                 gdm_display_access_file_close (priv->user_access_file);
+                 g_object_unref (priv->user_access_file);
+                 priv->user_access_file = NULL;
          }
  
-         if (self->priv->access_file != NULL) {
-                 gdm_display_access_file_close (self->priv->access_file);
-                 g_object_unref (self->priv->access_file);
-                 self->priv->access_file = NULL;
+         if (priv->access_file != NULL) {
+                 gdm_display_access_file_close (priv->access_file);
+                 g_object_unref (priv->access_file);
+                 priv->access_file = NULL;
          }
  
-         if (!self->priv->session_registered) {
+         if (!priv->session_registered) {
                  g_warning ("GdmDisplay: Session never registered, failing");
                  _gdm_display_set_status (self, GDM_DISPLAY_FAILED);
          } else {
-+                g_debug ("GdmDisplay: Unmanage display");
                  _gdm_display_set_status (self, GDM_DISPLAY_UNMANAGED);
          }
  
@@ -83,31 +82,13 @@ index ae20491cd..b8ccbbd72 100644
                      char              **id,
                      GError            **error)
  {
-         g_return_val_if_fail (GDM_IS_DISPLAY (self), FALSE);
- 
-         if (id != NULL) {
-                 *id = g_strdup (self->priv->id);
-         }
- 
-         return TRUE;
- }
- 
- gboolean
- gdm_display_get_x11_display_name (GdmDisplay   *self,
-                                   char        **x11_display,
-                                   GError      **error)
+         GdmDisplayPrivate *priv;
+@@ -1446,63 +1444,63 @@ gdm_display_get_object_skeleton (GdmDisplay *self)
  {
-         g_return_val_if_fail (GDM_IS_DISPLAY (self), FALSE);
+         GdmDisplayPrivate *priv;
  
-         if (x11_display != NULL) {
-                 *x11_display = g_strdup (self->priv->x11_display_name);
-         }
-@@ -1309,63 +1308,62 @@ gdm_display_finalize (GObject *object)
- 
- GDBusObjectSkeleton *
- gdm_display_get_object_skeleton (GdmDisplay *self)
- {
-         return self->priv->object_skeleton;
+         priv = gdm_display_get_instance_private (self);
+         return priv->object_skeleton;
  }
  
  static void
@@ -136,6 +117,7 @@ index ae20491cd..b8ccbbd72 100644
 -        if (gdm_display_get_status (self) == GDM_DISPLAY_MANAGED) {
 -                gdm_display_unmanage (self);
 -        }
++
 +        g_debug ("GdmDisplay: initiating display self-destruct");
 +        gdm_display_unmanage (self);
  
@@ -169,5 +151,5 @@ index ae20491cd..b8ccbbd72 100644
  {
          g_debug ("GdmDisplay: Greeter died: %d", signal);
 -- 
-2.27.0
+2.31.1
 
