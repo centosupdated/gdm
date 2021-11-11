@@ -12,7 +12,7 @@
 Name: gdm
 Epoch: 1
 Version: 40.0
-Release: 19%{?dist}
+Release: 20%{?dist}
 Summary: The GNOME Display Manager
 
 License: GPLv2+
@@ -366,6 +366,10 @@ fi
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
+* Mon Oct 25 2021 Ray Strode <rstrode@redhat.com> - 40.1-20
+- Remove module-rescue-stream from default.pa
+  Resolves: #1969846
+
 * Mon Oct 25 2021 Ray Strode <rstrode@redhat.com> - 40.0-19
 - Synchronize permission and group ownership for log dir between
   rpm file manifest and daemon expectations.
