@@ -11,7 +11,7 @@
 Name: gdm
 Epoch: 1
 Version: 40.1
-Release: 7%{?dist}
+Release: 11%{?dist}
 Summary: The GNOME Display Manager
 
 License: GPLv2+
@@ -25,10 +25,31 @@ Source5: default.pa-for-gdm
 # Upstream backports
 Patch10001: 0001-local-display-factory-Provide-more-flexibility-for-c.patch
 
-# Downstream patches
-Patch70001: 0001-data-disable-wayland-on-certain-hardware.patch
-Patch80001: 0001-Honor-initial-setup-being-disabled-by-distro-install.patch
-Patch90001: 0001-data-add-system-dconf-databases-to-gdm-profile.patch
+Patch20001: 0001-xdmcp-display-factory-Set-supported-session-types-fo.patch
+Patch20002: 0002-daemon-Don-t-update-session-type-if-no-saved-session.patch
+Patch20003: 0003-daemon-Infer-session-type-from-desktop-file-if-user-.patch
+
+Patch30001: 0001-local-display-factory-Don-t-try-to-respawn-displays-.patch
+
+Patch40001: 0001-session-worker-Set-session_vt-0-out-of-pam-uninitial.patch
+
+# Questionable feature to support logging in over multiple XDMCP consoles at the same time
+Patch60001: 0001-manager-allow-multiple-xdmcp-logins-for-the-same-use.patch
+Patch60002: 0002-gdm-x-session-run-session-bus-on-non-seat0-seats.patch
+Patch60003: 0003-session-ensure-login-screen-over-XDMCP-connects-to-i.patch
+
+# Non-upstreamable workarounds
+Patch66610001: 0001-data-reap-gdm-sessions-on-shutdown.patch
+
+# Non-upstreamable integration patches
+Patch99910001: 0001-Honor-initial-setup-being-disabled-by-distro-install.patch
+
+Patch99930001: 0001-data-add-system-dconf-databases-to-gdm-profile.patch
+
+Patch99940001: 0001-data-disable-wayland-on-certain-hardware.patch
+
+Patch99950001: 0001-data-Disable-network-configuration-on-login-screen.patch
+
 
 BuildRequires: accountsservice-devel
 BuildRequires: audit-libs-devel >= %{libauditver}
@@ -280,10 +301,11 @@ dconf update || :
 %{_datadir}/gdm/locale.alias
 %{_datadir}/gdm/gdb-cmd
 %{_datadir}/gnome-session/sessions/gnome-login.session
+%{_datadir}/polkit-1/rules.d/org.gnome.gdm.rules
 %{_libdir}/girepository-1.0/Gdm-1.0.typelib
 %{_libdir}/security/pam_gdm.so
 %{_libdir}/libgdm*.so*
-%dir %{_localstatedir}/log/gdm
+%attr(0711, root, gdm) %dir %{_localstatedir}/log/gdm
 %attr(1770, gdm, gdm) %dir %{_localstatedir}/lib/gdm
 %attr(0700, gdm, gdm) %dir %{_localstatedir}/lib/gdm/.config
 %attr(0700, gdm, gdm) %dir %{_localstatedir}/lib/gdm/.config/pulse
@@ -311,6 +333,23 @@ dconf update || :
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
+* Wed Oct 27 2021 Ray Strode <rstrode@redhat.com> - 40.1-11
+- Pull in RHEL 8 patches and drop unused patches
+  Related: #2017859
+
+* Mon Oct 25 2021 Ray Strode <rstrode@redhat.com> - 40.1-10
+- Remove module-rescue-stream from default.pa
+  Resolves: #2017439
+
+* Mon Oct 25 2021 Ray Strode <rstrode@redhat.com> - 40.1-9
+- Synchronize permission and group ownership for log dir between
+  rpm file manifest and daemon expectations.
+  Resolves: #1999586
+
+* Wed Oct 13 2021 Ray Strode <rstrode@redhat.com> - 40.1-8
+- Add latest session type propagation fixes from upstream
+  Related: #2009044
+
 * Mon Aug 23 2021 Ray Strode <rstrode@redhat.com> - 40.1-7
 - Don't use gdm-disable-wayland binary in udev rules.
   It doesn't exist anymore.
