@@ -12,7 +12,7 @@
 Name: gdm
 Epoch: 1
 Version: 40.0
-Release: 20%{?dist}
+Release: 22%{?dist}
 Summary: The GNOME Display Manager
 
 License: GPLv2+
@@ -45,6 +45,13 @@ Patch80001: 0001-local-display-factory-Don-t-try-to-respawn-displays-.patch
 # VT handling fix from upstream
 Patch90001: 0001-session-worker-Set-session_vt-0-out-of-pam-uninitial.patch
 
+# Wayland fix from upstream
+Patch100001: 0001-daemon-Infer-session-type-from-desktop-file-if-user-.patch
+
+# Fix DisallowTcp=false from upstream
+Patch110001: 0001-meson-Fix-detection-of-Xorg-versions-that-need-liste.patch
+Patch110002: 0002-daemon-Support-X-servers-built-with-Dlisten_tcp-true.patch
+
 # Non-upstreamable workarounds
 Patch66620001: 0001-data-reap-gdm-sessions-on-shutdown.patch
 
@@ -61,6 +68,7 @@ Patch99920006: 0001-data-Disable-network-configuration-on-login-screen.patch
 Patch99930001: 0001-data-add-system-dconf-databases-to-gdm-profile.patch
 
 Patch99940001: 0001-data-disable-wayland-on-certain-hardware.patch
+
 
 BuildRequires: accountsservice-devel
 BuildRequires: audit-libs-devel >= %{libauditver}
@@ -366,6 +374,14 @@ fi
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
+* Wed Dec 22 2021 Ray Strode <rstrode@redhat.com> - 40.1-22
+- Fix DisallowTCP
+  Resolves: #2025768
+
+* Tue Dec 21 2021 Ray Strode <rstrode@redhat.com> - 40.1-21
+- Fix Xorg/Wayland selection in some cases
+  Resolves: #2009045
+
 * Mon Oct 25 2021 Ray Strode <rstrode@redhat.com> - 40.1-20
 - Remove module-rescue-stream from default.pa
   Resolves: #1969846

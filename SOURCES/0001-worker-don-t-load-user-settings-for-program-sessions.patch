@@ -1,4 +1,4 @@
-From 70eb29d5eedc2b66e617745be1dd145aac3e177e Mon Sep 17 00:00:00 2001
+From f0dce28fa02210caa445e96d9cbec1d150b79e80 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Wed, 15 Aug 2018 10:48:16 -0400
 Subject: [PATCH 1/4] worker: don't load user settings for program sessions
@@ -10,7 +10,7 @@ for its session name
  1 file changed, 26 insertions(+), 11 deletions(-)
 
 diff --git a/daemon/gdm-session-worker.c b/daemon/gdm-session-worker.c
-index 774298b9..88fe36c1 100644
+index 9b8e0d87..438348df 100644
 --- a/daemon/gdm-session-worker.c
 +++ b/daemon/gdm-session-worker.c
 @@ -400,103 +400,108 @@ gdm_session_execute (const char *file,
@@ -124,7 +124,7 @@ index 774298b9..88fe36c1 100644
                                                                      worker->priv->service,
                                                                      question,
                                                                      answerp,
-@@ -2600,87 +2605,89 @@ gdm_session_worker_get_property (GObject    *object,
+@@ -2598,87 +2603,89 @@ gdm_session_worker_get_property (GObject    *object,
                  g_value_set_boolean (value, self->priv->is_reauth_session);
                  break;
          case PROP_STATE:
@@ -218,7 +218,7 @@ index 774298b9..88fe36c1 100644
          g_free (session_name);
  }
  
-@@ -2758,110 +2765,113 @@ do_authorize (GdmSessionWorker *worker)
+@@ -2756,110 +2763,113 @@ do_authorize (GdmSessionWorker *worker)
                  g_dbus_method_invocation_take_error (worker->priv->pending_invocation, error);
          }
          worker->priv->pending_invocation = NULL;
@@ -336,7 +336,7 @@ index 774298b9..88fe36c1 100644
                  }
  
                  gdm_dbus_worker_complete_open (GDM_DBUS_WORKER (worker), worker->priv->pending_invocation, session_id);
-@@ -3105,155 +3115,161 @@ gdm_session_worker_handle_initialize (GdmDBusWorker         *object,
+@@ -3103,155 +3113,161 @@ gdm_session_worker_handle_initialize (GdmDBusWorker         *object,
                  if (g_strcmp0 (key, "service") == 0) {
                          worker->priv->service = g_variant_dup_string (value, NULL);
                  } else if (g_strcmp0 (key, "extensions") == 0) {
@@ -498,7 +498,7 @@ index 774298b9..88fe36c1 100644
                                               GDBusMethodInvocation *invocation,
                                               const char            *service,
                                               const char            *username,
-@@ -3591,61 +3607,60 @@ static void
+@@ -3589,61 +3605,60 @@ static void
  reauthentication_request_free (ReauthenticationRequest *request)
  {
  
@@ -561,5 +561,5 @@ index 774298b9..88fe36c1 100644
          g_return_if_fail (worker->priv != NULL);
  
 -- 
-2.27.0
+2.33.1
 
