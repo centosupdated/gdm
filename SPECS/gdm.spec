@@ -12,7 +12,7 @@
 Name: gdm
 Epoch: 1
 Version: 40.0
-Release: 22%{?dist}
+Release: 23%{?dist}
 Summary: The GNOME Display Manager
 
 License: GPLv2+
@@ -24,6 +24,7 @@ Source1: org.gnome.login-screen.gschema.override
 Patch10001: 0001-local-display-factory-Provide-more-flexibility-for-c.patch
 Patch10002: 0002-libgdm-Sort-session-list.patch
 Patch10003: 0003-xdmcp-display-factory-Set-supported-session-types-fo.patch
+Patch10004: 0004-local-display-factory-Don-t-crash-if-Xorg-and-Waylan.patch
 
 # Race fix
 Patch40001: 0001-display-Handle-failure-before-display-registration.patch
@@ -374,6 +375,10 @@ fi
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
+* Thu Jan 27 2022 Ray Strode <rstrode@redhat.com> - 40.0-23
+- Fix crash when neither Xorg nor wayland is working great
+  Resolves: #2032180
+
 * Wed Dec 22 2021 Ray Strode <rstrode@redhat.com> - 40.1-22
 - Fix DisallowTCP
   Resolves: #2025768
