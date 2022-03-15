@@ -1,7 +1,7 @@
-From 4ef82bf0fe40dd3952997a77539a57e8cb8b99ef Mon Sep 17 00:00:00 2001
+From e5c58e1663845d46b368063f8137eab5f2e1c01b Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Fri, 16 Jul 2021 12:34:57 -0400
-Subject: [PATCH 1/2] local-display-factory: Provide more flexibility for
+Subject: [PATCH 1/4] local-display-factory: Provide more flexibility for
  configuring display server
 
 There's currently a way to disable wayland, but no way to disable Xorg.
@@ -2761,5 +2761,5 @@ index 75d442ee..97ed5ef3 100644
          while (g_hash_table_iter_next (&iter, &key, &value)) {
                  GdmSessionFile *session;
 -- 
-2.27.0
+2.34.1
 

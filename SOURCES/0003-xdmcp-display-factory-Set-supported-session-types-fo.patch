@@ -1,7 +1,7 @@
-From e3a7ca44c0153ffa895786eabb020810b138eea2 Mon Sep 17 00:00:00 2001
+From 7d5b0ed505ec38c4aef51d125d01a2733f4a237f Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Tue, 14 Sep 2021 11:00:33 -0400
-Subject: [PATCH 3/3] xdmcp-display-factory: Set supported session types for
+Subject: [PATCH 3/4] xdmcp-display-factory: Set supported session types for
  XDMCP displays
 
 The lower levels of GDM now expect the session types supported by a
@@ -13,7 +13,7 @@ This commit makes sure XDMCP displays do that.
  1 file changed, 6 insertions(+)
 
 diff --git a/daemon/gdm-xdmcp-display-factory.c b/daemon/gdm-xdmcp-display-factory.c
-index ce8f026e1..558458f1c 100644
+index ce8f026e..abb58fae 100644
 --- a/daemon/gdm-xdmcp-display-factory.c
 +++ b/daemon/gdm-xdmcp-display-factory.c
 @@ -2104,94 +2104,100 @@ on_display_status_changed (GdmDisplay             *display,
@@ -118,5 +118,5 @@ index ce8f026e1..558458f1c 100644
                         ARRAY8Ptr               authorization_data)
  {
 -- 
-2.31.1
+2.34.1
 
