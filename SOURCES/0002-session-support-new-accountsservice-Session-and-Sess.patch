@@ -1,4 +1,4 @@
-From c4716129cc3042ca9fa2ab7ee420800d85ec09db Mon Sep 17 00:00:00 2001
+From 22b08727980cefd665b8805376710e9244523fe3 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Tue, 14 Aug 2018 14:52:41 -0400
 Subject: [PATCH 2/4] session: support new accountsservice Session and
@@ -20,7 +20,7 @@ This commit switches GDM over to use the new properties.
  5 files changed, 153 insertions(+), 29 deletions(-)
 
 diff --git a/daemon/gdm-session-settings.c b/daemon/gdm-session-settings.c
-index 484a3b5b4..5b64cb65b 100644
+index 484a3b5b..f2b1addd 100644
 --- a/daemon/gdm-session-settings.c
 +++ b/daemon/gdm-session-settings.c
 @@ -12,114 +12,121 @@
@@ -305,14 +305,14 @@ index 484a3b5b4..5b64cb65b 100644
  
 -        session_name = act_user_get_x_session (settings->priv->user);
 -        g_debug ("GdmSessionSettings: saved session is %s", session_name);
-+
+ 
+-        if (session_name != NULL) {
 +
 +
 +
 +        session_type = act_user_get_session_type (settings->priv->user);
 +        session_name = act_user_get_session (settings->priv->user);
- 
--        if (session_name != NULL) {
++
 +        g_debug ("GdmSessionSettings: saved session is %s (type %s)", session_name, session_type);
 +
 +        if (session_type != NULL && session_type[0] != '\0') {
@@ -409,7 +409,7 @@ index 484a3b5b4..5b64cb65b 100644
          return TRUE;
  }
 diff --git a/daemon/gdm-session-settings.h b/daemon/gdm-session-settings.h
-index 20946bff1..db38ffc72 100644
+index 20946bff..db38ffc7 100644
 --- a/daemon/gdm-session-settings.h
 +++ b/daemon/gdm-session-settings.h
 @@ -33,37 +33,40 @@ G_BEGIN_DECLS
@@ -454,10 +454,10 @@ index 20946bff1..db38ffc72 100644
  G_END_DECLS
  #endif /* GDM_SESSION_SETTINGS_H */
 diff --git a/daemon/gdm-session-worker.c b/daemon/gdm-session-worker.c
-index 88fe36c16..c1201b704 100644
+index 438348df..9cff53a5 100644
 --- a/daemon/gdm-session-worker.c
 +++ b/daemon/gdm-session-worker.c
-@@ -2664,60 +2664,74 @@ gdm_session_worker_handle_set_language_name (GdmDBusWorker         *object,
+@@ -2662,60 +2662,74 @@ gdm_session_worker_handle_set_language_name (GdmDBusWorker         *object,
          gdm_dbus_worker_complete_set_language_name (object, invocation);
          return TRUE;
  }
@@ -532,7 +532,7 @@ index 88fe36c16..c1201b704 100644
  static void
  do_authenticate (GdmSessionWorker *worker)
  {
-@@ -3127,158 +3141,172 @@ gdm_session_worker_handle_initialize (GdmDBusWorker         *object,
+@@ -3125,158 +3139,172 @@ gdm_session_worker_handle_initialize (GdmDBusWorker         *object,
                  } else if (g_strcmp0 (key, "x11-authority-file") == 0) {
                          worker->priv->x11_authority_file = g_variant_dup_string (value, NULL);
                  } else if (g_strcmp0 (key, "console") == 0) {
@@ -706,7 +706,7 @@ index 88fe36c16..c1201b704 100644
                                               const char            *log_file)
  {
 diff --git a/daemon/gdm-session-worker.xml b/daemon/gdm-session-worker.xml
-index 4280fe095..a215779c8 100644
+index 4280fe09..a215779c 100644
 --- a/daemon/gdm-session-worker.xml
 +++ b/daemon/gdm-session-worker.xml
 @@ -51,40 +51,43 @@
@@ -754,7 +754,7 @@ index 4280fe095..a215779c8 100644
    </interface>
  </node>
 diff --git a/daemon/gdm-session.c b/daemon/gdm-session.c
-index 6e6326243..73ae5cbc5 100644
+index 72afe7b2..f4d0bef9 100644
 --- a/daemon/gdm-session.c
 +++ b/daemon/gdm-session.c
 @@ -61,60 +61,61 @@
@@ -1222,7 +1222,7 @@ index 6e6326243..73ae5cbc5 100644
  
  static void
  set_pending_query (GdmSessionConversation *conversation,
-@@ -969,80 +989,91 @@ worker_on_reauthenticated (GdmDBusWorker          *worker,
+@@ -969,85 +989,96 @@ worker_on_reauthenticated (GdmDBusWorker          *worker,
          GdmSession *self = conversation->session;
          g_debug ("GdmSession: Emitting 'reauthenticated' signal ");
          g_signal_emit (self, signals[REAUTHENTICATED], 0, service_name);
@@ -1259,18 +1259,23 @@ index 6e6326243..73ae5cbc5 100644
                  g_debug ("GdmSession: not using invalid .dmrc session: %s", session_name);
                  g_free (self->saved_session);
                  self->saved_session = NULL;
-         } else if (strcmp (session_name,
-                    get_default_session_name (self)) != 0) {
-                 g_free (self->saved_session);
-                 self->saved_session = g_strdup (session_name);
+                 update_session_type (self);
+         } else {
+                 if (strcmp (session_name,
+                             get_default_session_name (self)) != 0) {
+                         g_free (self->saved_session);
+                         self->saved_session = g_strdup (session_name);
  
-                 if (self->greeter_interface != NULL) {
-                         gdm_dbus_greeter_emit_default_session_name_changed (self->greeter_interface,
-                                                                             session_name);
+                         if (self->greeter_interface != NULL) {
+                                 gdm_dbus_greeter_emit_default_session_name_changed (self->greeter_interface,
+                                                                                     session_name);
+                         }
                  }
+                 if (self->saved_session_type != NULL)
+                         set_session_type (self, self->saved_session_type);
+                 else
+                         update_session_type (self);
          }
- 
-         update_session_type (self);
  
  }
  
@@ -1315,7 +1320,7 @@ index 6e6326243..73ae5cbc5 100644
          uid_t connecting_user;
  
          connecting_user = g_credentials_get_unix_user (credentials, NULL);
-@@ -1122,60 +1153,63 @@ register_worker (GdmDBusWorkerManager  *worker_manager_interface,
+@@ -1127,60 +1158,63 @@ register_worker (GdmDBusWorkerManager  *worker_manager_interface,
          g_dbus_method_invocation_return_value (invocation, NULL);
  
          conversation->worker_proxy = gdm_dbus_worker_proxy_new_sync (connection,
@@ -1379,7 +1384,7 @@ index 6e6326243..73ae5cbc5 100644
          g_debug ("GdmSession: Conversation started");
  
          return TRUE;
-@@ -1918,60 +1952,63 @@ free_conversation (GdmSessionConversation *conversation)
+@@ -1923,60 +1957,63 @@ free_conversation (GdmSessionConversation *conversation)
          close_conversation (conversation);
  
          if (conversation->job != NULL) {
@@ -1443,7 +1448,7 @@ index 6e6326243..73ae5cbc5 100644
          error = NULL;
          if (!g_file_get_contents (config_file, &contents, &length, &error)) {
                  g_debug ("Failed to parse '%s': %s",
-@@ -2530,83 +2567,83 @@ gdm_session_send_environment (GdmSession *self,
+@@ -2535,83 +2572,83 @@ gdm_session_send_environment (GdmSession *self,
          g_return_if_fail (GDM_IS_SESSION (self));
  
          conversation = find_conversation_by_name (self, service_name);
@@ -1529,7 +1534,7 @@ index 6e6326243..73ae5cbc5 100644
                                g_strdup (value));
  }
  
-@@ -3176,148 +3213,150 @@ gdm_session_get_conversation_session_id (GdmSession *self,
+@@ -3181,148 +3218,150 @@ gdm_session_get_conversation_session_id (GdmSession *self,
          conversation = find_conversation_by_name (self, service_name);
  
          if (conversation == NULL) {
@@ -1689,5 +1694,5 @@ index 6e6326243..73ae5cbc5 100644
                   self->display_seat_id);
  
 -- 
-2.31.1
+2.33.1
 
