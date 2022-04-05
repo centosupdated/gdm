@@ -1,7 +1,7 @@
-From 3eea287750d63cfe94fe777111e1cd04141eecb3 Mon Sep 17 00:00:00 2001
+From 7084aea50bdc16ccecb4474ca79403429e79ec0e Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Wed, 29 Sep 2021 11:03:41 -0400
-Subject: [PATCH 3/3] daemon: Infer session type from desktop file if user has
+Subject: [PATCH 3/5] daemon: Infer session type from desktop file if user has
  no saved session type
 
 The accountsservice user cache file can specify a session type
@@ -83,5 +83,5 @@ index b54687d5..a65fa0f9 100644
                  if (conversation->worker_pid == pid) {
                          return conversation;
 -- 
-2.31.1
+2.34.1
 

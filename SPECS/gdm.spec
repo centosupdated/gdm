@@ -11,7 +11,7 @@
 Name: gdm
 Epoch: 1
 Version: 40.1
-Release: 11%{?dist}
+Release: 13%{?dist}.2
 Summary: The GNOME Display Manager
 
 License: GPLv2+
@@ -28,25 +28,36 @@ Patch10001: 0001-local-display-factory-Provide-more-flexibility-for-c.patch
 Patch20001: 0001-xdmcp-display-factory-Set-supported-session-types-fo.patch
 Patch20002: 0002-daemon-Don-t-update-session-type-if-no-saved-session.patch
 Patch20003: 0003-daemon-Infer-session-type-from-desktop-file-if-user-.patch
+Patch20004: 0004-daemon-Consolidate-session-type-and-supported-sessio.patch
+Patch20005: 0005-local-display-factory-Don-t-crash-if-Xorg-and-Waylan.patch
 
 Patch30001: 0001-local-display-factory-Don-t-try-to-respawn-displays-.patch
 
 Patch40001: 0001-session-worker-Set-session_vt-0-out-of-pam-uninitial.patch
 
-# Questionable feature to support logging in over multiple XDMCP consoles at the same time
-Patch60001: 0001-manager-allow-multiple-xdmcp-logins-for-the-same-use.patch
-Patch60002: 0002-gdm-x-session-run-session-bus-on-non-seat0-seats.patch
-Patch60003: 0003-session-ensure-login-screen-over-XDMCP-connects-to-i.patch
+Patch50001: 0001-meson-Fix-detection-of-Xorg-versions-that-need-liste.patch
+Patch50002: 0002-daemon-Support-X-servers-built-with-Dlisten_tcp-true.patch
+
+Patch60001: 0001-session-settings-Fetch-session-from-user-even-if-use.patch
+
+# Latest udev rules and support code
+Patch70001: 0001-local-display-factory-Stall-startup-until-main-graph.patch
+Patch70002: 0002-common-Add-API-to-reload-settings-from-disk.patch
+Patch70003: 0003-common-Reload-settings-when-graphics-initialize.patch
+Patch70004: 0004-data-Use-latest-upstream-udev-rules.patch
 
 # Non-upstreamable workarounds
 Patch66610001: 0001-data-reap-gdm-sessions-on-shutdown.patch
+
+# Questionable feature to support logging in over multiple XDMCP consoles at the same time
+Patch66620001: 0001-manager-allow-multiple-xdmcp-logins-for-the-same-use.patch
+Patch66620002: 0002-gdm-x-session-run-session-bus-on-non-seat0-seats.patch
+Patch66620003: 0003-session-ensure-login-screen-over-XDMCP-connects-to-i.patch
 
 # Non-upstreamable integration patches
 Patch99910001: 0001-Honor-initial-setup-being-disabled-by-distro-install.patch
 
 Patch99930001: 0001-data-add-system-dconf-databases-to-gdm-profile.patch
-
-Patch99940001: 0001-data-disable-wayland-on-certain-hardware.patch
 
 Patch99950001: 0001-data-Disable-network-configuration-on-login-screen.patch
 
@@ -68,6 +79,7 @@ BuildRequires: pkgconfig(accountsservice) >= 0.6.3
 BuildRequires: pkgconfig(check)
 BuildRequires: pkgconfig(gobject-introspection-1.0)
 BuildRequires: pkgconfig(gtk+-3.0) >= %{gtk3_version}
+BuildRequires: pkgconfig(gudev-1.0)
 BuildRequires: pkgconfig(iso-codes)
 BuildRequires: pkgconfig(libcanberra-gtk3)
 BuildRequires: pkgconfig(libselinux)
@@ -333,6 +345,25 @@ dconf update || :
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
+* Thu Mar 24 2022 Ray Strode <rstrode@redhat.com> - 40.1-13.2
+- Fix erroneous jump back to login screen on udev events after login
+  Resolves: #2065901
+
+* Wed Mar 09 2022 Ray Strode <rstrode@redhat.com> - 40.1-13.1
+- Fix accountsservice user templates
+  Resolves: #2057483
+
+* Mon Mar 07 2022 Ray Strode <rstrode@redhat.com> - 40.1-13
+- Pull in latest udev rules and race fixes for handling
+  udev rules.
+  Related: #2017938
+
+* Tue Feb 22 2022 Ray Strode <rstrode@redhat.com> - 40.1-12
+- More fixes from RHEL 8:
+  - Fix DisallowTCP=false
+  - Fix crash when both wayland and xorg are unavailable
+  Related: #2056931
+
 * Wed Oct 27 2021 Ray Strode <rstrode@redhat.com> - 40.1-11
 - Pull in RHEL 8 patches and drop unused patches
   Related: #2017859

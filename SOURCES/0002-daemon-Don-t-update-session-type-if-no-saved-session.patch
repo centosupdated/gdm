@@ -1,7 +1,7 @@
-From 1e877db3a4a8cb8e4eb4fbdaef3f6a7434e6a57d Mon Sep 17 00:00:00 2001
+From b09ab8a73d5a4133f72846d529bbbfb7802ca535 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Mon, 6 Sep 2021 08:40:46 -0400
-Subject: [PATCH 2/3] daemon: Don't update session type if no saved session
+Subject: [PATCH 2/5] daemon: Don't update session type if no saved session
 
 At the moment we always set the session type when the session name
 is read. But users don't always have a session type specified.
@@ -105,5 +105,5 @@ index 2b941e5e..b54687d5 100644
                  }
          }
 -- 
-2.31.1
+2.34.1
 
