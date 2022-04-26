@@ -12,7 +12,7 @@
 Name: gdm
 Epoch: 1
 Version: 40.0
-Release: 15%{?dist}.1
+Release: 15%{?dist}.3
 Summary: The GNOME Display Manager
 
 License: GPLv2+
@@ -42,6 +42,10 @@ Patch70001: 0001-Revert-gdm-wayland-x-session-don-t-overwrite-user-en.patch
 
 # Crash fix
 Patch80001: 0001-local-display-factory-Don-t-try-to-respawn-displays-.patch
+
+# Fix DisallowTcp=false from upstream
+Patch110001: 0001-meson-Fix-detection-of-Xorg-versions-that-need-liste.patch
+Patch110002: 0002-daemon-Support-X-servers-built-with-Dlisten_tcp-true.patch
 
 # Non-upstreamable workarounds
 Patch66610001: 0001-local-display-factory-pause-for-a-few-seconds-before.patch
@@ -365,6 +369,14 @@ fi
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
+* Wed Mar 30 2022 Ray Strode <rstrode@redhat.com> - 40.0-15.3
+- Rebuild
+  Related: #2029202
+
+* Tue Mar 29 2022 Ray Strode <rstrode@redhat.com> - 40.0-15.2
+- Fix DisallowTCP
+  Resolves: #2029202
+
 * Thu Jan 27 2022 Ray Strode <rstrode@redhat.com> - 40.0-15.1
 - Fix crash when neither Xorg nor wayland is working great
   Resolves: #2036584
