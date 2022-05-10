@@ -12,7 +12,7 @@
 Name: gdm
 Epoch: 1
 Version: 40.0
-Release: 15%{?dist}.3
+Release: 23%{?dist}
 Summary: The GNOME Display Manager
 
 License: GPLv2+
@@ -43,12 +43,17 @@ Patch70001: 0001-Revert-gdm-wayland-x-session-don-t-overwrite-user-en.patch
 # Crash fix
 Patch80001: 0001-local-display-factory-Don-t-try-to-respawn-displays-.patch
 
+# VT handling fix from upstream
+Patch90001: 0001-session-worker-Set-session_vt-0-out-of-pam-uninitial.patch
+
+# Wayland fix from upstream
+Patch100001: 0001-daemon-Infer-session-type-from-desktop-file-if-user-.patch
+
 # Fix DisallowTcp=false from upstream
 Patch110001: 0001-meson-Fix-detection-of-Xorg-versions-that-need-liste.patch
 Patch110002: 0002-daemon-Support-X-servers-built-with-Dlisten_tcp-true.patch
 
 # Non-upstreamable workarounds
-Patch66610001: 0001-local-display-factory-pause-for-a-few-seconds-before.patch
 Patch66620001: 0001-data-reap-gdm-sessions-on-shutdown.patch
 
 # Non-upstreamable integration patches
@@ -64,6 +69,7 @@ Patch99920006: 0001-data-Disable-network-configuration-on-login-screen.patch
 Patch99930001: 0001-data-add-system-dconf-databases-to-gdm-profile.patch
 
 Patch99940001: 0001-data-disable-wayland-on-certain-hardware.patch
+
 
 BuildRequires: accountsservice-devel
 BuildRequires: audit-libs-devel >= %{libauditver}
@@ -122,7 +128,7 @@ Requires: libXau >= 1.0.4-4
 Requires: pam >= 0:%{pam_version}
 Requires: /sbin/nologin
 Requires: setxkbmap
-Requires: systemd >= 186
+Requires: systemd >= 239-50
 Requires: system-logos
 Requires: xorg-x11-server-utils
 Requires: xorg-x11-xinit
@@ -343,7 +349,7 @@ fi
 %{_libdir}/girepository-1.0/Gdm-1.0.typelib
 %{_libdir}/security/pam_gdm.so
 %{_libdir}/libgdm*.so*
-%dir %{_localstatedir}/log/gdm
+%attr(0711, root, gdm) %dir %{_localstatedir}/log/gdm
 %attr(1770, gdm, gdm) %dir %{_localstatedir}/lib/gdm
 %attr(0700, gdm, gdm) %dir %{_localstatedir}/lib/gdm/.config
 %attr(0700, gdm, gdm) %dir %{_localstatedir}/lib/gdm/.config/pulse
@@ -369,28 +375,45 @@ fi
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
-* Wed Mar 30 2022 Ray Strode <rstrode@redhat.com> - 40.0-15.3
-- Rebuild
-  Related: #2029202
-
-* Tue Mar 29 2022 Ray Strode <rstrode@redhat.com> - 40.0-15.2
-- Fix DisallowTCP
-  Resolves: #2029202
-
-* Thu Jan 27 2022 Ray Strode <rstrode@redhat.com> - 40.0-15.1
+* Thu Jan 27 2022 Ray Strode <rstrode@redhat.com> - 40.0-23
 - Fix crash when neither Xorg nor wayland is working great
-  Resolves: #2036584
+  Resolves: #2032180
 
-* Wed Sep 15 2021 Ray Strode <rstrode@redhat.com> - 40.0-14
+* Wed Dec 22 2021 Ray Strode <rstrode@redhat.com> - 40.1-22
+- Fix DisallowTCP
+  Resolves: #2025768
+
+* Tue Dec 21 2021 Ray Strode <rstrode@redhat.com> - 40.1-21
+- Fix Xorg/Wayland selection in some cases
+  Resolves: #2009045
+
+* Mon Oct 25 2021 Ray Strode <rstrode@redhat.com> - 40.1-20
+- Remove module-rescue-stream from default.pa
+  Resolves: #1969846
+
+* Mon Oct 25 2021 Ray Strode <rstrode@redhat.com> - 40.0-19
+- Synchronize permission and group ownership for log dir between
+  rpm file manifest and daemon expectations.
+  Resolves: #1878119
+
+* Mon Oct 25 2021 Ray Strode <rstrode@redhat.com> - 40.0-18
+- Drop usleep workaround for problem that's now fixed properly in systemd
+  Resolves: #1921732
+
+* Wed Oct 13 2021 Ray Strode <rstrode@redhat.com> - 40.0-17
+- Properly switch VTs when jumping to multi-user target
+  Related: #1988958
+
+* Wed Sep 15 2021 Ray Strode <rstrode@redhat.com> - 40.0-16
 - Fix XDMCP
-  Resolves: #2004170
+  Resolves: #2005011
 - Fix crash at shutdown
-  Related: #2004170
+  Related: #2005011
 
-* Wed Sep 01 2021 Ray Strode <rstrode@redhat.com> - 40.0-13
+* Wed Sep 01 2021 Ray Strode <rstrode@redhat.com> - 40.0-14
 - Disable Wayland on HyperV
 - Fix Xorg fallback
-  Related: #1998989
+  Related: #2000904
 
 * Thu Aug 19 2021 Ray Strode <rstrode@redhat.com> - 40.0-12
 - Redisable on server chips since rebase

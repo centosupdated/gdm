@@ -1,4 +1,4 @@
-From 83ba20c428c3839e8ce974ffa13712f92d5980ea Mon Sep 17 00:00:00 2001
+From dfca67899ea33da08d3aa9e84c1b4487991adad0 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Thu, 7 Oct 2021 15:34:27 -0400
 Subject: [PATCH 4/4] local-display-factory: Don't crash if Xorg and Wayland

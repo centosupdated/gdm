@@ -1,4 +1,4 @@
-From 7d5b0ed505ec38c4aef51d125d01a2733f4a237f Mon Sep 17 00:00:00 2001
+From b5472a30b1a71aec537ac309e2985cbac61b3136 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Tue, 14 Sep 2021 11:00:33 -0400
 Subject: [PATCH 3/4] xdmcp-display-factory: Set supported session types for

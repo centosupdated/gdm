@@ -1,4 +1,4 @@
-From bd5153305b576f29ea3b8835bd2740a5eda2db0f Mon Sep 17 00:00:00 2001
+From de95917e0e9d142703a86f94961ef9fd4151739d Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Mon, 20 Aug 2018 14:30:59 -0400
 Subject: [PATCH 3/4] daemon: save os-release in accountsservice
@@ -401,7 +401,7 @@ index f2b1addd..a4b7f1a6 100644
          return TRUE;
  }
 diff --git a/daemon/gdm-session.c b/daemon/gdm-session.c
-index 43da024f..c8e04c1b 100644
+index f4d0bef9..d1e2c301 100644
 --- a/daemon/gdm-session.c
 +++ b/daemon/gdm-session.c
 @@ -351,72 +351,72 @@ supports_session_type (GdmSession *self,
@@ -607,5 +607,5 @@ index 2e61b644..71c65039 100644
  
  gdm_session_worker = executable('gdm-session-worker',
 -- 
-2.27.0
+2.33.1
 

@@ -1,4 +1,4 @@
-From 9b3d81889d8497f029e860bd2f8288272333cae8 Mon Sep 17 00:00:00 2001
+From c00daca1579c47f3f62894ff2378c37e6cbebfd3 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Tue, 20 Jul 2021 13:36:45 -0400
 Subject: [PATCH 2/4] libgdm: Sort session list

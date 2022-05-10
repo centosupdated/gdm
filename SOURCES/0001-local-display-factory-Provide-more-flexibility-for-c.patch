@@ -1,4 +1,4 @@
-From e5c58e1663845d46b368063f8137eab5f2e1c01b Mon Sep 17 00:00:00 2001
+From 8451325378ef2981304d96bb27844174dba930c5 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Fri, 16 Jul 2021 12:34:57 -0400
 Subject: [PATCH 1/4] local-display-factory: Provide more flexibility for
