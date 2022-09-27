@@ -260,7 +260,7 @@ index 141d64c6..eba38671 100644
 -                g_object_set (G_OBJECT (display), "session-type", session_type, NULL);
 +                g_object_set (G_OBJECT (display),
 +                              "session-type", session_types[0],
-+                              "supported-session-tyes", session_types,
++                              "supported-session-types", session_types,
 +                              NULL);
                  is_initial = TRUE;
          }
