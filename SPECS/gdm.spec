@@ -12,7 +12,7 @@
 Name: gdm
 Epoch: 1
 Version: 40.0
-Release: 24%{?dist}
+Release: 25%{?dist}
 Summary: The GNOME Display Manager
 
 License: GPLv2+
@@ -52,6 +52,10 @@ Patch100001: 0001-daemon-Infer-session-type-from-desktop-file-if-user-.patch
 # Fix DisallowTcp=false from upstream
 Patch110001: 0001-meson-Fix-detection-of-Xorg-versions-that-need-liste.patch
 Patch110002: 0002-daemon-Support-X-servers-built-with-Dlisten_tcp-true.patch
+
+# Fix btmp accounting
+Patch120001: 0001-meson-set-D_GNU_SOURCE-for-updwtmpx.patch
+Patch120002: 0002-manager-Fix-btmp-record-accounting.patch
 
 # Non-upstreamable workarounds
 Patch66620001: 0001-data-reap-gdm-sessions-on-shutdown.patch
@@ -375,6 +379,10 @@ fi
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
+* Wed Oct 19 2022 Ray Strode <rstrode@redhat.com> - 40.0-25
+- Fix btmp accounting
+  Resolves: #2030043
+
 * Mon May 16 2022 Ray Strode <rstrode@redhat.com> - 40.0-24
 - Fix typo that prevents the correct session type from being
   used when user switching.
