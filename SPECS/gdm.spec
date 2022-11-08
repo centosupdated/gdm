@@ -12,7 +12,7 @@
 Name: gdm
 Epoch: 1
 Version: 40.0
-Release: 23%{?dist}.1
+Release: 24%{?dist}
 Summary: The GNOME Display Manager
 
 License: GPLv2+
@@ -375,10 +375,10 @@ fi
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
-* Mon May 16 2022 Ray Strode <rstrode@redhat.com> - 40.0-23.1
+* Mon May 16 2022 Ray Strode <rstrode@redhat.com> - 40.0-24
 - Fix typo that prevents the correct session type from being
   used when user switching.
-  Resolves: #2085391
+  Resolves: #2034092
 
 * Thu Jan 27 2022 Ray Strode <rstrode@redhat.com> - 40.0-23
 - Fix crash when neither Xorg nor wayland is working great
