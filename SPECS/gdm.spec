@@ -11,7 +11,7 @@
 Name: gdm
 Epoch: 1
 Version: 40.1
-Release: 13%{?dist}.4
+Release: 17%{?dist}
 Summary: The GNOME Display Manager
 
 License: GPLv2+
@@ -345,27 +345,31 @@ dconf update || :
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
-* Fri Apr 08 2022 Ray Strode <rstrode@redhat.com> - 40.1-13.4
+* Thu Sep 29 2022 Ray Strode <rstrode@redhat.com> - 40.1-17
+- Disable Wayland on aspeed
+  Related: #2097308
+
+* Tue Apr 12 2022 Ray Strode <rstrode@redhat.com> - 40.1-16
+- Reenable Wayland for matrox and aspeed
+  Resolves: #2097308
+
+* Tue Apr 12 2022 Ray Strode <rstrode@redhat.com> - 40.1-15
+- Fix accountsservice user templates
+  Resolves: #2062827
+- Properly force Xorg on matrox cards
+  Related: #2074013
 - Fix typo that prevents the correct session type from being
   used when user switching.
-  Resolves: #2073372
+  Resolves: #2074014
 
-* Thu Apr 07 2022 Ray Strode <rstrode@redhat.com> - 40.1-13.3
-- Properly force Xorg on matrix cards
-  Related: #2072986
-
-* Thu Mar 24 2022 Ray Strode <rstrode@redhat.com> - 40.1-13.2
+* Tue Mar 22 2022 Ray Strode <rstrode@redhat.com> - 40.1-14
 - Fix erroneous jump back to login screen on udev events after login
   Resolves: #2065901
-
-* Wed Mar 09 2022 Ray Strode <rstrode@redhat.com> - 40.1-13.1
-- Fix accountsservice user templates
-  Resolves: #2057483
 
 * Mon Mar 07 2022 Ray Strode <rstrode@redhat.com> - 40.1-13
 - Pull in latest udev rules and race fixes for handling
   udev rules.
-  Related: #2017938
+  Related: #2060793
 
 * Tue Feb 22 2022 Ray Strode <rstrode@redhat.com> - 40.1-12
 - More fixes from RHEL 8:
