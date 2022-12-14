@@ -12,7 +12,7 @@
 Name: gdm
 Epoch: 1
 Version: 40.0
-Release: 25%{?dist}
+Release: 27%{?dist}
 Summary: The GNOME Display Manager
 
 License: GPLv2+
@@ -56,6 +56,13 @@ Patch110002: 0002-daemon-Support-X-servers-built-with-Dlisten_tcp-true.patch
 # Fix btmp accounting
 Patch120001: 0001-meson-set-D_GNU_SOURCE-for-updwtmpx.patch
 Patch120002: 0002-manager-Fix-btmp-record-accounting.patch
+
+# Fix status error when stoppping gdm quickly after starting it
+Patch130001: 0001-daemon-Don-t-error-on-shutdown.patch
+
+# Fix LUKS password propagation
+Patch140001: 0001-build-Support-keyutils-1.5.11-and-older.patch
+Patch140002: 0002-pam_gdm-Use-the-last-cryptsetup-password-instead-of-.patch
 
 # Non-upstreamable workarounds
 Patch66620001: 0001-data-reap-gdm-sessions-on-shutdown.patch
@@ -379,6 +386,14 @@ fi
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
+* Mon Dec 12 2022 Ray Strode <rstrode@redhat.com> - 40.0-27
+- Fix LUKs password handling
+  Resolves: #2150649
+
+* Mon Dec 12 2022 Ray Strode <rstrode@redhat.com> - 40.0-26
+- Fix error in service status log
+  Resolves: #1924079
+
 * Wed Oct 19 2022 Ray Strode <rstrode@redhat.com> - 40.0-25
 - Fix btmp accounting
   Resolves: #2030043
