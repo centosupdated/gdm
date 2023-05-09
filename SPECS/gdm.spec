@@ -11,13 +11,14 @@
 Name: gdm
 Epoch: 1
 Version: 40.1
-Release: 17%{?dist}
+Release: 21%{?dist}
 Summary: The GNOME Display Manager
 
 License: GPLv2+
 URL: https://wiki.gnome.org/Projects/GDM
 Source0: http://download.gnome.org/sources/gdm/40/gdm-%{tarball_version}.tar.xz
 Source1: org.gnome.login-screen.gschema.override
+Source2: gdm-tmpfiles.conf
 
 # moved here from pulseaudio-gdm-hooks-11.1-16
 Source5: default.pa-for-gdm
@@ -40,11 +41,13 @@ Patch50002: 0002-daemon-Support-X-servers-built-with-Dlisten_tcp-true.patch
 
 Patch60001: 0001-session-settings-Fetch-session-from-user-even-if-use.patch
 
+Patch70001: 0001-manager-Fix-btmp-record-accounting.patch
+
 # Latest udev rules and support code
-Patch70001: 0001-local-display-factory-Stall-startup-until-main-graph.patch
-Patch70002: 0002-common-Add-API-to-reload-settings-from-disk.patch
-Patch70003: 0003-common-Reload-settings-when-graphics-initialize.patch
-Patch70004: 0004-data-Use-latest-upstream-udev-rules.patch
+Patch90001: 0001-local-display-factory-Stall-startup-until-main-graph.patch
+Patch90002: 0002-common-Add-API-to-reload-settings-from-disk.patch
+Patch90003: 0003-common-Reload-settings-when-graphics-initialize.patch
+Patch90004: 0004-data-Use-latest-upstream-udev-rules.patch
 
 # Non-upstreamable workarounds
 Patch66610001: 0001-data-reap-gdm-sessions-on-shutdown.patch
@@ -167,6 +170,7 @@ GDM specific authentication features.
        -Drun-dir=/run/gdm \
        -Dudev-dir=%{_udevrulesdir} \
        -Ddefault-path=/usr/local/bin:/usr/local/sbin:/usr/bin:/usr/sbin \
+       -Dipv6=true \
        -Dprofiling=true \
        -Dplymouth=enabled \
        -Dselinux=enabled
@@ -180,6 +184,7 @@ mkdir -p %{buildroot}%{_sysconfdir}/gdm/PostSession
 
 %meson_install
 
+install -p -m644 -D %{SOURCE2} %{buildroot}%{_tmpfilesdir}/%{name}.conf
 install -p -m644 -D %{SOURCE5} %{buildroot}%{_localstatedir}/lib/gdm/.config/pulse/default.pa
 
 rm -f %{buildroot}%{_sysconfdir}/pam.d/gdm
@@ -331,6 +336,7 @@ dconf update || :
 %{_unitdir}/gdm.service
 %dir %{_userunitdir}/gnome-session@gnome-login.target.d/
 %{_userunitdir}/gnome-session@gnome-login.target.d/session.conf
+%{_tmpfilesdir}/%{name}.conf
 
 %files devel
 %dir %{_includedir}/gdm
@@ -345,6 +351,22 @@ dconf update || :
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
+* Fri Jan 27 2023 Ray Strode <rstrode@redhat.com> - 40.1-21
+- Enable IPV6 support
+  Resolves: #2165049
+
+* Wed Jan 18 2023 Ray Strode <rstrode@redhat.com> - 40.1-20
+- Ensure /run/gdm and other gdm directories are created at boot up
+  Resolves: #2047942
+
+* Wed Jan 11 2023 Ray Strode <rstrode@redhat.com> - 40.1-19
+- Re-enable Wayland on aspeed
+  Resolves: #2131203
+
+* Wed Nov 02 2022 Ray Strode <rstrode@redhat.com> - 40.1-18
+- Fix btmp accounting
+  Resolves: #2073275
+
 * Thu Sep 29 2022 Ray Strode <rstrode@redhat.com> - 40.1-17
 - Disable Wayland on aspeed
   Related: #2097308

@@ -1,4 +1,4 @@
-From f30e557a8afcdfe5d571a625b4c99606315ed3b4 Mon Sep 17 00:00:00 2001
+From 73ccd50cabda8102b724d9bf647ac5a74963040d Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Mon, 11 Feb 2019 10:32:55 -0500
 Subject: [PATCH 3/3] session: ensure login screen over XDMCP connects to its
@@ -101,5 +101,5 @@ index f13b54af..9f68166e 100644
          gpointer key, value;
  
 -- 
-2.32.0
+2.37.3
 
